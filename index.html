@@ -2,7 +2,7 @@
 <html lang="zh">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>⚡️ 元素风暴：化学骑士</title>
     <style>
         :root {
@@ -196,15 +196,77 @@
         .text-hint { font-size: 16px; color: #b2bec3; margin-top: 15px; } /* 增大字体 */
         .anti-trap-warning { color: #f0932b; font-size: 14px; margin-top: 10px; }
 
+        /* 专题入口与练习小结，沿用现有卡片和配色 */
+        body { overflow-x: hidden; overflow-y: auto; padding: 125px 0 36px; }
+        body.view-home { padding: 28px 0; }
+        #molecules { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+        .laser-effect { position: fixed; }
+        button { font-family: inherit; }
+        button:focus-visible { outline: 3px solid var(--warn); outline-offset: 4px; }
+        button:disabled { cursor: default; opacity: 0.65; }
+        .quick-btn { border: 0; color: #333; min-width: 40px; min-height: 42px; }
+        .home-title { color: var(--primary); font-size: 30px; margin-bottom: 8px; }
+        .home-subtitle { color: #636e72; line-height: 1.7; font-size: 16px; }
+        .home-note { margin: 16px 0 20px; color: #636e72; font-size: 14px; line-height: 1.7; }
+        .topic-list { display: grid; gap: 14px; text-align: left; }
+        .topic-card { border: 1px solid #e3e0f6; background: #f8f7ff; padding: 18px; border-radius: 15px; }
+        .topic-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+        .topic-number { color: var(--primary); font-weight: bold; font-size: 14px; }
+        .topic-card h2 { color: #2c3e50; font-size: 20px; }
+        .topic-card p { color: #636e72; font-size: 14px; line-height: 1.7; }
+        .topic-actions { display: flex; gap: 10px; }
+        .topic-actions .btn-main { margin-top: 12px; padding: 12px; font-size: 16px; }
+        .challenge-entry { border-top: 1px solid #eee; margin-top: 25px; padding-top: 20px; }
+        .challenge-entry h2 { color: #2c3e50; font-size: 18px; }
+        .challenge-entry p { color: #636e72; font-size: 14px; margin-top: 8px; line-height: 1.7; }
+        .btn-secondary { background: #fff; border: 1px solid #d9d4f4; color: var(--primary); border-radius: 12px; padding: 12px 20px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .challenge-entry .btn-secondary { width: 100%; margin-top: 12px; }
+        .session-nav { width: 90%; max-width: 600px; display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+        .session-nav button { border: 1px solid #d9d4f4; background: rgba(255,255,255,0.95); color: var(--primary); border-radius: 10px; padding: 10px 12px; font-size: 14px; cursor: pointer; }
+        .mode-label { flex: 1; text-align: center; color: #636e72; font-size: 13px; }
+        .hud-container { gap: 8px; }
+        .view-practice .lives { font-size: 18px; letter-spacing: 0; padding: 4px 0; }
+        .view-practice .combo-val { font-style: normal; }
+        .text-hint { color: #636e72; line-height: 1.6; }
+        .feedback-overlay { padding: 22px 12px; overflow-y: auto; }
+        .answer-comparison { flex-wrap: wrap; gap: 10px; max-width: 100%; overflow-wrap: anywhere; }
+        .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 24px 0; }
+        .summary-stat { background: #f8f7ff; border-radius: 12px; padding: 18px 8px; color: #636e72; font-size: 14px; }
+        .summary-stat strong { display: block; color: var(--primary); font-size: 28px; margin-bottom: 6px; }
+        .summary-message { color: #636e72; font-size: 15px; line-height: 1.8; }
+        .summary-actions { display: grid; gap: 14px; margin-top: 8px; }
+        @media (max-width: 600px) {
+            .hud-container { padding: 15px 8px; grid-template-columns: 92px minmax(0, 1fr) 62px; gap: 5px; }
+            .hud-box { padding: 7px 8px; max-width: 100%; }
+            .hud-container > .hud-box:nth-child(2) { width: 100%; }
+            .stage-badge { font-size: 12px; padding: 4px 8px; max-width: 100%; }
+            .lives { font-size: 16px; letter-spacing: 0; }
+            .score-val, .combo-val { font-size: 20px; }
+            .view-practice .lives { font-size: 16px; }
+            .game-card { padding: 25px 16px; }
+            .q-display { gap: 8px; font-size: 36px; }
+            .ion-block { padding: 12px 10px; font-size: 26px; }
+            .topic-card { padding: 15px; }
+            .topic-card h2 { font-size: 18px; }
+            .topic-actions { flex-wrap: wrap; }
+            .topic-actions .btn-main { flex: 1; min-width: 110px; }
+            .session-nav { gap: 6px; }
+            .session-nav button { padding: 10px 8px; font-size: 13px; }
+            .mode-label { font-size: 12px; }
+            .fb-title { font-size: 24px; }
+            .fb-detail { font-size: 16px; padding: 0 5px; }
+            .summary-stat strong { font-size: 24px; }
+        }
+
     </style>
 </head>
-<body>
+<body class="view-home">
 
     <div id="molecules"></div>
 
-    <div class="timer-bar-bg"><div class="timer-bar-fill" id="timerBar"></div></div>
+    <div class="timer-bar-bg hidden" id="timerContainer"><div class="timer-bar-fill" id="timerBar"></div></div>
 
-    <div class="hud-container">
+    <div class="hud-container hidden" id="hudContainer">
         <div class="hud-box" id="livesBox">
             <div class="lives" id="livesDisplay">❤❤❤❤❤</div>
         </div>
@@ -216,51 +278,105 @@
             </div>
         </div>
         <div class="hud-box">
-            <div style="font-size:12px;color:#999">连击</div>
+            <div style="font-size:12px;color:#636e72" id="comboLabel">连击</div>
             <div class="combo-val" id="comboDisplay">0</div>
         </div>
     </div>
 
-    <div class="game-card" id="gameCard">
-        
-        <div id="playArea">
+    <nav class="session-nav hidden" id="sessionNav" aria-label="活动导航">
+        <button type="button" onclick="Game.goHome()">返回专题</button>
+        <span class="mode-label" id="modeLabel"></span>
+        <button type="button" id="finishPracticeBtn" onclick="Game.finishPractice()">结束练习</button>
+    </nav>
+
+    <main class="game-card" id="gameCard">
+        <section id="homeArea" aria-labelledby="homeTitle">
+            <h1 class="home-title" id="homeTitle" tabindex="-1">元素风暴</h1>
+            <p class="home-subtitle">初中科学 · 化学基础练习</p>
+            <p class="home-note">选择今天要练的专题，不用先通关。<br>每轮 8 题，不计时；答错后可以看解析、再订正。</p>
+            <div class="topic-list">
+                <section class="topic-card" aria-labelledby="elementTopicTitle">
+                    <div class="topic-heading"><span class="topic-number">01</span><h2 id="elementTopicTitle">元素符号</h2></div>
+                    <p>从中文名称写出元素符号，练习字母大小写。</p>
+                    <div class="topic-actions"><button class="btn-main" type="button" onclick="Game.startPractice(0)">练元素符号</button></div>
+                </section>
+                <section class="topic-card" aria-labelledby="ionTopicTitle">
+                    <div class="topic-heading"><span class="topic-number">02</span><h2 id="ionTopicTitle">离子符号与化合价</h2></div>
+                    <p>分开练习两种写法，辨清电荷与化合价的表示方式。</p>
+                    <div class="topic-actions">
+                        <button class="btn-main" type="button" onclick="Game.startPractice(1)">练离子符号</button>
+                        <button class="btn-main" type="button" onclick="Game.startPractice(2)">练化合价</button>
+                    </div>
+                </section>
+                <section class="topic-card" aria-labelledby="formulaTopicTitle">
+                    <div class="topic-heading"><span class="topic-number">03</span><h2 id="formulaTopicTitle">化学式</h2></div>
+                    <p>根据给定离子确定个数比，练习下标和括号。</p>
+                    <div class="topic-actions"><button class="btn-main" type="button" onclick="Game.startPractice(3)">练化学式</button></div>
+                </section>
+            </div>
+            <section class="challenge-entry" aria-labelledby="challengeTitle">
+                <h2 id="challengeTitle">综合闯关</h2>
+                <p>想连续挑战？保留原来的五关、生命值、计分和倒计时。</p>
+                <button class="btn-secondary" type="button" onclick="Game.startChallenge()">进入综合闯关</button>
+            </section>
+        </section>
+
+        <div id="playArea" class="hidden">
             <div class="q-tag" id="qTag">Type</div>
             <div class="q-display" id="qDisplay"></div>
             <div class="input-area">
-                <input type="text" id="inputAns" placeholder="点击此处输入" autocomplete="off" />
+                <input type="text" id="inputAns" placeholder="点击此处输入" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="你的答案" />
                 <div class="anti-trap-warning hidden" id="antiTrapWarning">不用带电荷</div>
             </div>
             
             <div class="quick-input">
-                <div class="quick-btn" data-value="(">(</div>
-                <div class="quick-btn" data-value=")">)</div>
-                <div class="quick-btn" data-value="²">²</div>
-                <div class="quick-btn" data-value="³">³</div>
-                <div class="quick-btn" data-value="₂">₂</div>
-                <div class="quick-btn" data-value="₃">₃</div>
-                <div class="quick-btn" data-value="₄">₄</div>
-                <div class="quick-btn" data-value="⁺">⁺</div>
-                <div class="quick-btn" data-value="⁻">⁻</div>
+                <button class="quick-btn" data-value="(" type="button" aria-label="左括号">(</button>
+                <button class="quick-btn" data-value=")" type="button" aria-label="右括号">)</button>
+                <button class="quick-btn" data-value="1" type="button" aria-label="数字一">1</button>
+                <button class="quick-btn" data-value="²" type="button" aria-label="上标二">²</button>
+                <button class="quick-btn" data-value="³" type="button" aria-label="上标三">³</button>
+                <button class="quick-btn" data-value="₂" type="button" aria-label="下标二">₂</button>
+                <button class="quick-btn" data-value="₃" type="button" aria-label="下标三">₃</button>
+                <button class="quick-btn" data-value="₄" type="button" aria-label="下标四">₄</button>
+                <button class="quick-btn" data-value="⁺" type="button" aria-label="正号">⁺</button>
+                <button class="quick-btn" data-value="⁻" type="button" aria-label="负号">⁻</button>
             </div>
             
-            <button class="btn-main" onclick="Game.check()">提交 (Enter)</button>
+            <button class="btn-main" id="submitButton" type="button" onclick="Game.check()">提交 (Enter)</button>
             <div class="text-hint" id="hintText"></div>
         </div>
 
         <div id="menuArea" class="hidden">
             <h1 style="color:var(--primary); margin-bottom:10px;" id="menuTitle">元素风暴</h1>
-            <p style="color:#636e72; margin-bottom:20px;" id="menuDesc">准备好挑战化学极限了吗？<br>英文字母使用键盘输入，括号、数字和正负号必须使用虚拟键盘输入！</p>
+            <p style="color:#636e72; margin-bottom:20px; line-height:1.7;" id="menuDesc"></p>
+            <p class="text-hint">可使用键盘或下方按钮输入。<br>注意字母大小写、下标与电荷的位置。</p>
             <button class="btn-main" onclick="Game.nextStage()">开始挑战</button>
         </div>
 
-        <div class="feedback-overlay" id="feedbackOverlay">
+        <section id="summaryArea" class="hidden" aria-labelledby="summaryTitle">
+            <h1 class="home-title" id="summaryTitle" tabindex="-1">本轮练习完成</h1>
+            <p class="home-subtitle" id="summaryTopic"></p>
+            <div class="summary-grid">
+                <div class="summary-stat"><strong id="summaryCompleted">0 / 8</strong>已完成</div>
+                <div class="summary-stat"><strong id="summaryFirstCorrect">0</strong>首次答对</div>
+                <div class="summary-stat"><strong id="summaryCorrected">0</strong>订正完成</div>
+            </div>
+            <p class="summary-message" id="summaryMessage"></p>
+            <p class="home-note">已完成 = 首次答对 + 订正完成。<br>看过解析后答对的题目，计入“订正完成”。</p>
+            <div class="summary-actions">
+                <button class="btn-main" type="button" onclick="Game.retryPractice()">再练一轮</button>
+                <button class="btn-secondary" type="button" onclick="Game.goHome()">返回专题</button>
+            </div>
+        </section>
+
+        <div class="feedback-overlay" id="feedbackOverlay" role="dialog" aria-labelledby="fbTitle" aria-hidden="true">
             <div class="fb-icon" id="fbIcon">❌</div>
             <div class="fb-title" id="fbTitle">错啦</div>
             <div class="fb-detail" id="fbDetail"></div>
             <div class="answer-comparison" id="answerComparison"></div>
-            <button class="btn-main" style="margin-top:20px; width:auto; padding: 10px 30px;" onclick="UI.hideFeedback()">继续</button>
+            <button class="btn-main" id="feedbackContinue" type="button" style="margin-top:20px; width:auto; padding: 10px 30px;" onclick="UI.hideFeedback()">继续</button>
         </div>
-    </div>
+    </main>
 
     <div class="laser-effect" id="laserEffect"></div>
 
@@ -343,38 +459,59 @@ const STAGES = [
     }
 ];
 
+// 三个专题入口对应四种练习；复用原关卡的题型和题目范围。
+const TOPICS = [
+    { name: '元素符号', hint: '只写元素符号，注意字母大小写，不带电荷。' },
+    { name: '离子符号', hint: '原子个数写右下角，电荷写右上角。普通键盘也可输入，如 Mg2+。' },
+    { name: '化合价', hint: '填写化合价的数值，正负号在前，如 +2、-1。' },
+    { name: '化学式', hint: '按给定离子的电荷确定个数比，注意下标和括号。本题练习书写，不表示实际反应。' }
+];
+
 /* ================= 工具库 ================= */
 const Utils = {
     rand: arr => arr[Math.floor(Math.random() * arr.length)],
     gcd: (a, b) => b === 0 ? a : Utils.gcd(b, a % b),
     toSub: str => String(str).replace(/\d+/g, m => `<sub>${m}</sub>`),
-    toSup: str => String(str).replace(/\d+/g, m => `<sup>${m}</sup>`),
     normalizeName: str => String(str).trim().replace(/\s+/g,'').toUpperCase(),
     toSup: val => {
         const num = Math.abs(val);
-        const sign = val > 0 ? '+' : '-';
-        return (num === 1 ? '' : num) + sign;
+        return (num === 1 ? '' : num) + (val > 0 ? '+' : '-');
     },
-    // 将上标数字转换为普通数字
-    superscriptToNormal: str => String(str).replace(/[⁺⁻⁰¹²³⁴⁵⁶⁷⁸⁹]/g, m => '0123456789'['⁺⁻₀₁₂₃₄₅₆₇₈₉'.indexOf(m)]),
-    // 将普通数字转换为上标数字
-    normalToSuperscript: str => String(str).replace(/\d/g, m => '₀₁₂₃₄₅₆₇₈₉'['0123456789'.indexOf(m)]),
-    
-    // Fix 2: 强大的归一化工具，将所有Unicode上标下标转为ASCII，解决输入误判
-    normalizeInput: str => {
-        return String(str)
-            .replace(/[₀₁₂₃₄₅₆₇₈₉]/g, c => '0123456789'['₀₁₂₃₄₅₆₇₈₉'.indexOf(c)])
-            .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, c => '0123456789'['⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)])
-            .replace(/[⁺]/g, '+')
-            .replace(/[⁻]/g, '-')
-            .trim();
-    }
+    superscriptToNormal: str => String(str)
+        .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, c => '0123456789'['⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)])
+        .replace(/⁺/g, '+').replace(/[⁻−]/g, '-'),
+    normalToSuperscript: str => String(str)
+        .replace(/\d/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(c)]),
+    subscriptToNormal: str => String(str)
+        .replace(/[₀₁₂₃₄₅₆₇₈₉]/g, c => '0123456789'['₀₁₂₃₄₅₆₇₈₉'.indexOf(c)]),
+    normalToSubscript: str => String(str)
+        .replace(/\d/g, c => '₀₁₂₃₄₅₆₇₈₉'[Number(c)]),
+    normalizeInput: str => Utils.superscriptToNormal(Utils.subscriptToNormal(str)).trim(),
+    // 原子个数只能用普通数字/下标；电荷只能用普通数字/上标。
+    matchesIon: (str, item) => {
+        const raw = String(str).trim();
+        const charge = Utils.toSup(item.val);
+        const suffix = raw.slice(-charge.length);
+        if (/[₀₁₂₃₄₅₆₇₈₉]/.test(suffix)) return false;
+        if (Utils.superscriptToNormal(suffix) !== charge) return false;
+        let body = raw.slice(0, -charge.length);
+        if (body.endsWith('^')) body = body.slice(0, -1);
+        return Utils.subscriptToNormal(body) === item.sym;
+    },
+    hasChargeSign: str => /[+\-⁺⁻−]/.test(String(str))
 };
 
 const Sound = {
-    ctx: new (window.AudioContext || window.webkitAudioContext)(),
+    ctx: null,
     play(type) {
-        if(this.ctx.state === 'suspended') this.ctx.resume();
+        // 音效不可用时仍能正常答题；首次操作时才创建音频环境。
+        try {
+        if (!this.ctx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
+            this.ctx = new AudioContextClass();
+        }
+        if(this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
         const osc = this.ctx.createOscillator();
         const g = this.ctx.createGain();
         osc.connect(g); g.connect(this.ctx.destination);
@@ -401,39 +538,111 @@ const Sound = {
             g.gain.linearRampToValueAtTime(0.01, now + 0.1);
             osc.start(now); osc.stop(now + 0.1);
         }
+        } catch (error) { /* 音效不影响答题流程。 */ }
     }
 };
 
 /* ================= 游戏引擎 ================= */
 const Game = {
-    state: 'menu', 
+    state: 'home',
+    mode: null,
     score: 0,
     combo: 0,
     lives: 5, // 5条命
     stageIdx: 0,
     progress: 0, 
     timer: null,
+    transitionTimer: null,
     timeLeft: 0,
     totalTime: 0,
     currentQ: null,
     history: [], 
     isFirstQuestion: true, // 用于判断是否显示完整提示
+    practiceTarget: 8,
+    practiceCompleted: 0,
+    practiceFirstCorrect: 0,
+    questionHadError: false,
 
-    start() {
+    stopTimer() {
+        clearInterval(this.timer);
+        this.timer = null;
+    },
+
+    cancelTransition() {
+        clearTimeout(this.transitionTimer);
+        this.transitionTimer = null;
+    },
+
+    resetSession(mode) {
+        this.stopTimer();
+        this.cancelTransition();
+        this.mode = mode;
+        this.state = 'home';
+        this.progress = 0;
+        this.currentQ = null;
+        this.timeLeft = 0;
+        this.totalTime = 0;
+        this.practiceCompleted = 0;
+        this.practiceFirstCorrect = 0;
+        this.questionHadError = false;
         this.stageIdx = 0;
         this.score = 0;
         this.lives = 5;
         this.combo = 0;
         this.history = [];
         this.isFirstQuestion = true;
-        
-        // Fix 1: 游戏开始时提醒输入规则
-        alert("重要输入规则：\n英文字母必须使用实体键盘输入；\n括号、数字和正负号必须使用虚拟键盘输入！");
+        UI.clearFeedback();
+        document.getElementById('antiTrapWarning').classList.add('hidden');
+        document.body.classList.remove('screen-shake');
+        document.getElementById('gameCard').classList.remove('pop');
+        document.getElementById('laserEffect').classList.remove('active');
+    },
 
+    start() {
+        this.goHome();
+    },
+
+    goHome() {
+        this.resetSession(null);
+        UI.showHome();
+    },
+
+    startChallenge() {
+        this.resetSession('challenge');
+        UI.showActivity();
         this.showStageMenu();
     },
 
+    startPractice(stageIdx) {
+        if (!Number.isInteger(stageIdx) || stageIdx < 0 || stageIdx >= TOPICS.length) return;
+        this.resetSession('practice');
+        this.stageIdx = stageIdx;
+        this.state = 'playing';
+        UI.showActivity();
+        UI.hideMenu();
+        UI.updateHUD();
+        this.nextQuestion();
+    },
+
+    finishPractice() {
+        if (this.mode !== 'practice' || !['playing', 'feedback', 'transition'].includes(this.state)) return;
+        this.stopTimer();
+        this.cancelTransition();
+        this.state = 'summary';
+        UI.clearFeedback();
+        UI.showSummary();
+    },
+
+    retryPractice() {
+        if (this.mode !== 'practice' || this.state !== 'summary') return;
+        this.startPractice(this.stageIdx);
+    },
+
     showStageMenu() {
+        this.stopTimer();
+        this.cancelTransition();
+        this.progress = 0;
+        UI.updateTimer(1);
         const stage = STAGES[this.stageIdx];
         UI.showMenu(
             `第 ${stage.id} 关：${stage.name}`,
@@ -446,9 +655,10 @@ const Game = {
 
     nextStage() {
         if (this.state === 'gameover') {
-            this.start();
+            this.startChallenge();
             return;
         }
+        if (this.mode !== 'challenge' || this.state !== 'menu') return;
         UI.hideMenu();
         this.progress = 0;
         this.isFirstQuestion = true; // 重置第一题标志
@@ -458,10 +668,16 @@ const Game = {
 
     nextQuestion() {
         if (this.state !== 'playing') return;
+        this.stopTimer();
+        this.cancelTransition();
         
         const stage = STAGES[this.stageIdx];
-        
-        if (this.progress >= stage.target && stage.id < 5) {
+
+        if (this.mode === 'practice' && this.practiceCompleted >= this.practiceTarget) {
+            this.finishPractice();
+            return;
+        }
+        if (this.mode === 'challenge' && this.progress >= stage.target && stage.id < 5) {
             this.stageIdx++;
             Sound.play('good');
             this.showStageMenu();
@@ -469,7 +685,11 @@ const Game = {
         }
 
         const type = Utils.rand(stage.types);
-        const pool = DB.filter(stage.poolFilter);
+        const basePool = DB.filter(stage.poolFilter);
+        const prefix = { elementSymbol: 'elem_', ionSymbol: 'sym_', valence: 'val_' }[type];
+        const pool = this.mode === 'practice' && prefix
+            ? basePool.filter(item => !this.history.includes(prefix + item.disp))
+            : basePool;
         
         // 防重逻辑
         let item, cat, an, q = {};
@@ -485,7 +705,7 @@ const Game = {
                 item = Utils.rand(pool);
                 q.type = 'elementSymbol';
                 q.tag = '写元素符号';
-                // 只显示中文名，如"钠"
+                // 只显示中文名，如“钠”
                 q.html = `<div class="ion-block" style="border:none; background:transparent; font-size:40px">${item.elementName || item.name}</div>`;
                 q.ans = item.sym; 
                 q.hint = this.isFirstQuestion ? "大小写敏感，如 Na (不要带电荷)" : ""; // 只在第一题显示完整提示
@@ -506,8 +726,9 @@ const Game = {
                 const chargeSign = item.val > 0 ? '+' : '-';
                 const standardCharge = (chargeNum === 1 ? '' : chargeNum) + chargeSign;
                 
-                // q.ans 保持标准ASCII格式，例如 "Na+" 或 "SO42-"
+                // 输入允许普通字符、规范上下标及电荷前的 ^ 简写。
                 q.ans = item.sym + standardCharge;
+                q.displayAns = item.disp;
                 
                 signature = "sym_" + item.disp;
             }
@@ -529,8 +750,15 @@ const Game = {
                 const ans = pool.filter(i => i.type === 'an');
                 
                 if(cats.length > 0 && ans.length > 0) {
-                    cat = Utils.rand(cats);
-                    an = Utils.rand(ans);
+                    if (this.mode === 'practice') {
+                        // 一轮专题不重复抽取已出现的组合；综合闯关保留原防重规则。
+                        const pairs = cats.flatMap(c => ans.map(a => ({ cat: c, an: a })));
+                        const available = pairs.filter(pair => !this.history.includes('form_' + pair.cat.disp + '_' + pair.an.disp));
+                        ({ cat, an } = Utils.rand(available));
+                    } else {
+                        cat = Utils.rand(cats);
+                        an = Utils.rand(ans);
+                    }
                 } else {
                     cat = Utils.rand(DB.filter(i => i.type === 'cat'));
                     an = Utils.rand(DB.filter(i => i.type === 'an'));
@@ -555,6 +783,10 @@ const Game = {
                 if (aCount > 1) aPart = an.isGroup ? `(${an.sym})${aCount}` : `${an.sym}${aCount}`;
 
                 q.ans = cPart + aPart;
+                // 按组成原子的总数整理这两种通常使用的化学式。
+                if (cat.sym === 'H' && an.sym === 'OH') q.ans = 'H2O';
+                if (cat.sym === 'H' && an.sym === 'HCO3') q.ans = 'H2CO3';
+                q.displayAns = Utils.normalToSubscript(q.ans);
                 q.hint = this.isFirstQuestion ? "正价在前，负价在后 (大小写敏感)" : ""; // 只在第一题显示完整提示
                 q.data = { cat, an, cCount, aCount }; 
                 signature = "form_" + cat.disp + "_" + an.disp;
@@ -563,14 +795,22 @@ const Game = {
         } while (this.history.includes(signature) && attempts < 10);
         
         this.history.push(signature);
-        if(this.history.length > 4) this.history.shift();
+        if(this.mode === 'challenge' && this.history.length > 4) this.history.shift();
+
+        if (this.mode === 'practice') q.hint = TOPICS[this.stageIdx].hint;
         
         this.currentQ = q;
+        this.questionHadError = false;
         UI.renderQuestion(q);
 
-        this.totalTime = stage.time;
-        this.timeLeft = stage.time;
-        UI.startTimer();
+        if (this.mode === 'challenge') {
+            this.totalTime = stage.time;
+            this.timeLeft = stage.time;
+            UI.startTimer();
+        } else {
+            this.totalTime = 0;
+            this.timeLeft = 0;
+        }
         
         // 重置第一题标志
         this.isFirstQuestion = false;
@@ -587,30 +827,17 @@ const Game = {
         const q = this.currentQ;
 
         if (q.type === 'elementSymbol') {
-            // 第一关：严格匹配元素符号
-            // 不能带电荷，大小写敏感
-            // 允许下标数字转换（虽然元素符号通常没数字，除了双原子分子，但这里只考单原子）
-            const normUser = userValRaw.replace(/[₀-₉]/g, m => '0123456789'['₀₁₂₃₄₅₆₇₈₉'.indexOf(m)]);
-            correct = normUser === q.ans;
+            correct = userValRaw === q.ans;
         }
         else if (q.type === 'ionSymbol') {
-            // Fix 2: 离子符号判定逻辑修正
-            // 对用户输入和标准答案都进行归一化（将上标下标转为普通ASCII），然后比对
-            // 这样 "NO3-" (纯键盘) 和 "NO₃⁻" (混合输入) 都会转为 "NO3-"，从而判对
-            const normUser = Utils.normalizeInput(userValRaw);
-            const normAns = Utils.normalizeInput(q.ans);
-            
-            // 严格检查：归一化后的字符串必须完全一致（这就保证了Mg2+不会匹配Mg+2）
-            correct = normUser === normAns;
+            correct = Utils.matchesIon(userValRaw, q.data);
         }
         else if (q.type === 'valence') {
-            correct = userValRaw.replace(/\s/g,'') === q.ans;
+            // 本题填化合价的数值；兼容现有虚拟键盘字符，仍要求符号在前。
+            correct = Utils.normalizeInput(userValRaw).replace(/\s/g, '') === q.ans;
         }
         else if (q.type === 'formula') {
-            // Formula 也应用归一化，以支持用户使用虚拟键盘输入的下标
-            const normUser = Utils.normalizeInput(userValRaw);
-            const normAns = Utils.normalizeInput(q.ans);
-            correct = normUser === normAns; 
+            correct = Utils.subscriptToNormal(userValRaw) === q.ans;
         }
 
         if (correct) {
@@ -621,10 +848,20 @@ const Game = {
     },
 
     handleSuccess(userAnswer) {
+        if (this.state !== 'playing') return;
+        this.stopTimer();
+        this.cancelTransition();
+        this.state = 'transition';
+        UI.setAnswerEnabled(false);
         Sound.play('good');
-        this.combo++;
-        this.progress++;
-        this.score += 10 + (this.combo * 5);
+        if (this.mode === 'practice') {
+            this.practiceCompleted++;
+            if (!this.questionHadError) this.practiceFirstCorrect++;
+        } else {
+            this.combo++;
+            this.progress++;
+            this.score += 10 + (this.combo * 5);
+        }
         
         // 发射激光特效
         UI.showLaserEffect();
@@ -635,23 +872,37 @@ const Game = {
         
         UI.updateHUD();
         UI.animateSuccess();
-        setTimeout(() => this.nextQuestion(), 1000); // 延长等待时间以便展示特效
+        this.transitionTimer = setTimeout(() => {
+            this.transitionTimer = null;
+            if (this.state !== 'transition') return;
+            this.state = 'playing';
+            this.nextQuestion();
+        }, 1000); // 保留原有特效时间；本题在判分时已经结束。
     },
 
     handleFail(wrongAns) {
+        if (this.state !== 'playing') return;
+        this.stopTimer();
+        this.cancelTransition();
+        this.state = 'feedback';
         Sound.play('bad');
-        this.combo = 0;
-        this.lives--;
+        if (this.mode === 'practice') {
+            this.questionHadError = true;
+        } else {
+            this.combo = 0;
+            this.lives--;
+        }
         UI.updateHUD();
         
         let title = "回答错误";
-        let detail = `正确答案是：${this.currentQ.ans || (this.currentQ.data && (this.currentQ.data.ionNames ? this.currentQ.data.ionNames[0] : this.currentQ.data.sym)) || '未知'}`;
+        const correctAnswer = this.currentQ.displayAns || this.currentQ.ans;
+        let detail = `正确答案是：${correctAnswer}`;
         
         // 针对不同题型优化报错
         if(this.currentQ.type === 'elementSymbol') {
             detail = `正确答案是：${this.currentQ.ans}`;
-            if (wrongAns.includes('+') || wrongAns.includes('-')) {
-                detail += "<br>(新手村只写元素符号，不要带电荷！)";
+            if (Utils.hasChargeSign(wrongAns)) {
+                detail += "<br>（本题只写元素符号，不带电荷。）";
             }
         }
         else if(this.currentQ.type === 'ionSymbol') {
@@ -661,14 +912,14 @@ const Game = {
             } else {
                 detail = `正确答案是：${this.currentQ.ans}`;
             }
-            if (!wrongAns.includes('+') && !wrongAns.includes('-')) {
+            if (!Utils.hasChargeSign(wrongAns) && wrongAns !== '超时') {
                 detail += "<br>(离子符号记得写右上角的电荷！)";
             }
         }
         
         let math = null;
 
-        if (this.lives <= 0) {
+        if (this.mode === 'challenge' && this.lives <= 0) {
             this.state = 'gameover';
             title = "游戏结束";
             detail = `最终得分：${this.score}`;
@@ -680,26 +931,34 @@ const Game = {
             const d = this.currentQ.data;
             const cCharge = (d.cat.val > 0 ? '+' : '') + d.cat.val;
             const aCharge = d.an.val;
-            math = `配平原理：<br>
-                    ${Utils.toSub(d.cat.disp)} (${cCharge} × ${d.cCount}) + 
-                    ${Utils.toSub(d.an.disp)} (${aCharge} × ${d.aCount}) = 0`;
+            math = `总电荷核对：<br>
+                    (${cCharge}) × ${d.cCount} + (${aCharge}) × ${d.aCount} = 0`;
+            if (d.cat.sym === 'H' && ['OH', 'HCO3'].includes(d.an.sym)) {
+                math += '<br>化学式按组成原子的总数整理。';
+            }
         } else if (this.currentQ.type === 'valence') {
-             if (!wrongAns.includes('+') && !wrongAns.includes('-')) {
+             if (!Utils.hasChargeSign(wrongAns) && wrongAns !== '超时') {
                  detail += "<br>（注意：化合价必须带正负号！）";
              }
-        } else if (this.currentQ.type === 'elementSymbol' || this.currentQ.type === 'ionSymbol' || this.currentQ.type === 'formula') {
-            if (wrongAns.toUpperCase() === (this.currentQ.ans || "").toUpperCase() && this.currentQ.type !== 'elementSymbol') { // elementSymbol already handled above for charge
-                 detail += "<br>（注意：元素符号大小写敏感！）";
+        }
+        if (['elementSymbol', 'ionSymbol', 'formula'].includes(this.currentQ.type)) {
+            const wrongNormalized = Utils.normalizeInput(wrongAns);
+            if (wrongNormalized !== this.currentQ.ans &&
+                wrongNormalized.toUpperCase() === this.currentQ.ans.toUpperCase()) {
+                detail += '<br>（注意：元素符号的大小写必须正确！）';
+            } else if (this.currentQ.type === 'ionSymbol' &&
+                       wrongNormalized.replace('^', '') === this.currentQ.ans) {
+                detail += '<br>（注意：原子个数写在右下角，电荷写在右上角。）';
             }
         }
 
         // 显示用户答案与正确答案对比
-        UI.showFeedbackWithComparison(title, detail, math, wrongAns, this.currentQ.ans || (this.currentQ.data && this.currentQ.data.disp) || '未知');
+        UI.showFeedbackWithComparison(title, detail, math, wrongAns, correctAnswer);
     },
 
     tick() {
-        if (this.state !== 'playing' || this.timeLeft <= 0) return;
-        this.timeLeft -= 0.1;
+        if (this.mode !== 'challenge' || this.state !== 'playing' || this.timeLeft <= 0) return;
+        this.timeLeft = Math.max(0, this.timeLeft - 0.1);
         UI.updateTimer(this.timeLeft / this.totalTime);
         if (this.timeLeft <= 0) {
             this.handleFail("超时");
@@ -709,23 +968,102 @@ const Game = {
 
 /* ================= UI 控制 ================= */
 const UI = {
+    showPanel(panelId) {
+        ['homeArea', 'playArea', 'menuArea', 'summaryArea'].forEach(id => {
+            const panel = document.getElementById(id);
+            if (id === panelId) panel.classList.remove('hidden');
+            else panel.classList.add('hidden');
+        });
+    },
+
+    setAnswerEnabled(enabled) {
+        document.getElementById('inputAns').disabled = !enabled;
+        document.getElementById('submitButton').disabled = !enabled;
+        document.getElementById('playArea').inert = !enabled;
+    },
+
+    clearFeedback() {
+        const overlay = document.getElementById('feedbackOverlay');
+        overlay.classList.remove('active');
+        overlay.setAttribute('aria-hidden', 'true');
+        overlay.inert = true;
+        UI.setAnswerEnabled(true);
+    },
+
+    showHome() {
+        UI.showPanel('homeArea');
+        document.body.classList.add('view-home');
+        document.body.classList.remove('view-practice');
+        ['hudContainer', 'timerContainer', 'sessionNav'].forEach(id => document.getElementById(id).classList.add('hidden'));
+        document.getElementById('homeTitle').focus();
+    },
+
+    showActivity() {
+        document.body.classList.remove('view-home');
+        document.getElementById('hudContainer').classList.remove('hidden');
+        document.getElementById('sessionNav').classList.remove('hidden');
+        if (Game.mode === 'practice') {
+            document.body.classList.add('view-practice');
+            document.getElementById('timerContainer').classList.add('hidden');
+            document.getElementById('finishPracticeBtn').classList.remove('hidden');
+            document.getElementById('modeLabel').innerText = '专题练习';
+        } else {
+            document.body.classList.remove('view-practice');
+            document.getElementById('timerContainer').classList.remove('hidden');
+            document.getElementById('finishPracticeBtn').classList.add('hidden');
+            document.getElementById('modeLabel').innerText = '综合闯关';
+        }
+    },
+
+    showSummary() {
+        UI.showPanel('summaryArea');
+        document.body.classList.add('view-home');
+        document.body.classList.remove('view-practice');
+        ['hudContainer', 'timerContainer', 'sessionNav'].forEach(id => document.getElementById(id).classList.add('hidden'));
+        const complete = Game.practiceCompleted >= Game.practiceTarget;
+        document.getElementById('summaryTitle').innerText = complete ? '本轮练习完成' : '本轮练习小结';
+        document.getElementById('summaryTopic').innerText = TOPICS[Game.stageIdx].name;
+        document.getElementById('summaryCompleted').innerText = `${Game.practiceCompleted} / ${Game.practiceTarget}`;
+        document.getElementById('summaryFirstCorrect').innerText = Game.practiceFirstCorrect;
+        document.getElementById('summaryCorrected').innerText = Game.practiceCompleted - Game.practiceFirstCorrect;
+        document.getElementById('summaryMessage').innerText = complete
+            ? '这一轮的 8 题已完成。可以再练一轮，或选择其他专题。'
+            : Game.practiceCompleted > 0
+                ? '本轮提前结束。尚未完成的题目未计入小结；可以再练一轮，或选择其他专题。'
+                : '还没有完成题目。可以重新开始，或返回选择其他专题。';
+        document.getElementById('summaryTitle').focus();
+    },
+
     renderQuestion(q) {
+        UI.setAnswerEnabled(true);
         document.getElementById('qTag').innerText = q.tag;
         document.getElementById('qDisplay').innerHTML = q.html;
         document.getElementById('hintText').innerText = q.hint;
         const input = document.getElementById('inputAns');
         input.value = '';
+        document.getElementById('antiTrapWarning').classList.add('hidden');
         input.focus();
     },
 
     updateHUD() {
+        const livesBox = document.getElementById('livesBox');
+        livesBox.className = 'hud-box';
+        if (Game.mode === 'practice') {
+            document.getElementById('livesDisplay').innerText = '不限时';
+            document.getElementById('scoreDisplay').innerText = `${Game.practiceCompleted} / ${Game.practiceTarget} 题`;
+            document.getElementById('comboLabel').innerText = '首次答对';
+            document.getElementById('comboDisplay').innerText = Game.practiceFirstCorrect;
+            document.getElementById('comboDisplay').classList.remove('animate');
+            document.getElementById('stageName').innerText = TOPICS[Game.stageIdx].name;
+            document.getElementById('stageProgress').style.width = (Game.practiceCompleted / Game.practiceTarget * 100) + '%';
+            return;
+        }
         document.getElementById('scoreDisplay').innerText = Game.score;
+        document.getElementById('comboLabel').innerText = '连击';
         document.getElementById('comboDisplay').innerText = Game.combo;
         document.getElementById('livesDisplay').innerText = '❤'.repeat(Game.lives);
         
         // 更新生命值显示的样式
-        const livesBox = document.getElementById('livesBox');
-        livesBox.className = 'hud-box';
         if (Game.lives === 1) {
             livesBox.classList.add('danger-flash', 'heart-beat');
         }
@@ -747,11 +1085,14 @@ const UI = {
     },
 
     startTimer() {
-        clearInterval(Game.timer);
+        Game.stopTimer();
+        if (Game.mode !== 'challenge' || Game.state !== 'playing') return;
+        UI.updateTimer(1);
         Game.timer = setInterval(() => Game.tick(), 100);
     },
 
     updateTimer(pct) {
+        pct = Math.max(0, Math.min(1, pct));
         const bar = document.getElementById('timerBar');
         bar.style.width = (pct * 100) + '%';
         if (pct < 0.3) bar.style.background = 'linear-gradient(90deg, #eb4d4b, #ff6b6b)';
@@ -766,52 +1107,72 @@ const UI = {
     },
 
     showFeedback(title, detail, math) {
-        const overlay = document.getElementById('feedbackOverlay');
+        Game.stopTimer();
         document.getElementById('fbTitle').innerText = title;
         document.getElementById('fbDetail').innerHTML = detail + (math ? `<div class="math-expl">${math}</div>` : '');
         document.getElementById('answerComparison').innerHTML = ''; // 清空对比区域
-        overlay.classList.add('active');
-        Game.state = 'feedback';
+        UI.openFeedback();
     },
 
     showFeedbackWithComparison(title, detail, math, userAns, correctAns) {
-        const overlay = document.getElementById('feedbackOverlay');
+        Game.stopTimer();
         document.getElementById('fbTitle').innerText = title;
         document.getElementById('fbDetail').innerHTML = detail + (math ? `<div class="math-expl">${math}</div>` : '');
         
         // 显示用户答案与正确答案对比
         document.getElementById('answerComparison').innerHTML = `
             <div class="answer-comparison">
-                <div class="user-answer">你的答案: ${userAns}</div>
-                <div class="correct-answer">正确答案: ${correctAns}</div>
+                <div class="user-answer"></div>
+                <div class="correct-answer"></div>
             </div>
         `;
         
+        const comparison = document.getElementById('answerComparison');
+        comparison.querySelector('.user-answer').textContent = `你的答案: ${userAns}`;
+        comparison.querySelector('.correct-answer').textContent = `正确答案: ${correctAns}`;
+        UI.openFeedback();
+    },
+
+    openFeedback() {
+        const overlay = document.getElementById('feedbackOverlay');
         overlay.classList.add('active');
+        overlay.setAttribute('aria-hidden', 'false');
+        overlay.inert = false;
         Game.state = 'feedback';
+        UI.setAnswerEnabled(false);
+        const button = document.getElementById('feedbackContinue');
+        button.innerText = Game.mode === 'practice' ? '订正本题' : '继续';
+        button.focus();
     },
 
     hideFeedback() {
-        document.getElementById('feedbackOverlay').classList.remove('active');
+        if (!['feedback', 'gameover'].includes(Game.state)) return;
+        UI.clearFeedback();
         if (Game.state !== 'gameover') {
             Game.state = 'playing';
-            Game.nextQuestion();
+            if (Game.mode === 'practice') {
+                // 保留原题及首次作答状态，订正不会计为首次答对。
+                UI.renderQuestion(Game.currentQ);
+            } else {
+                Game.nextQuestion();
+            }
         } else {
-            Game.start();
+            Game.startChallenge();
         }
     },
 
     showMenu(title, desc, btnText) {
-        document.getElementById('playArea').classList.add('hidden');
-        document.getElementById('menuArea').classList.remove('hidden');
+        UI.clearFeedback();
+        document.getElementById('antiTrapWarning').classList.add('hidden');
+        UI.showPanel('menuArea');
         document.getElementById('menuTitle').innerText = title;
         document.getElementById('menuDesc').innerHTML = desc;
         document.querySelector('#menuArea button').innerText = btnText;
+        document.querySelector('#menuArea button').focus();
     },
 
     hideMenu() {
-        document.getElementById('menuArea').classList.add('hidden');
-        document.getElementById('playArea').classList.remove('hidden');
+        UI.showPanel('playArea');
     },
     
     showLaserEffect() {
@@ -837,13 +1198,27 @@ function initMolecules() {
     }
 }
 
-// 快捷输入按钮事件
+// 快捷键在光标或选区处插入；括号键把光标留在括号内部。
 document.querySelectorAll('.quick-btn').forEach(btn => {
+    btn.addEventListener('mousedown', e => e.preventDefault());
     btn.addEventListener('click', () => {
+        if (Game.state !== 'playing') return;
         const input = document.getElementById('inputAns');
-        const value = btn.getAttribute('data-value');
-        input.value += value;
+        let value = btn.getAttribute('data-value');
+        if (Game.currentQ && Game.currentQ.type === 'valence') {
+            value = Utils.normalizeInput(value);
+        }
+        const start = input.selectionStart ?? input.value.length;
+        const end = input.selectionEnd ?? start;
+        if (value === '()') {
+            const selected = input.value.slice(start, end);
+            input.setRangeText('(' + selected + ')', start, end, 'end');
+            input.setSelectionRange(start + 1, start + 1 + selected.length);
+        } else {
+            input.setRangeText(value, start, end, 'end');
+        }
         input.focus();
+        input.dispatchEvent(new Event('input', { bubbles: true }));
     });
 });
 
@@ -854,7 +1229,7 @@ document.getElementById('inputAns').addEventListener('input', (e) => {
     const currentQ = Game.currentQ;
     
     // 如果是元素符号题且输入了电荷
-    if (currentQ && currentQ.type === 'elementSymbol' && (inputValue.includes('+') || inputValue.includes('-'))) {
+    if (currentQ && currentQ.type === 'elementSymbol' && Utils.hasChargeSign(inputValue)) {
         warningEl.classList.remove('hidden');
         // 播放警告音效
         Sound.play('warning');
@@ -863,7 +1238,7 @@ document.getElementById('inputAns').addEventListener('input', (e) => {
     }
 });
 
-document.getElementById('inputAns').addEventListener('keyup', e => { if (e.key === 'Enter') Game.check(); });
+document.getElementById('inputAns').addEventListener('keyup', e => { if (e.key === 'Enter' && !e.isComposing) Game.check(); });
 
 // 初始化
 initMolecules();
@@ -872,4 +1247,6 @@ Game.start();
 </script>
 </body>
 </html>
+
+
 
