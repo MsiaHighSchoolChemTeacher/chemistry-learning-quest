@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>化合价推断 | 元素风暴</title>
+<style>
+:root{--primary:#4834d4;--ink:#253047;--muted:#526174;--line:#dcddec;--good:#236b38;--bad:#a72b45}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(135deg,#f5f7fa,#c3cfe2);color:var(--ink);font:16px/1.65 'Segoe UI','Microsoft YaHei',sans-serif}button,select{font:inherit}button,a,select{touch-action:manipulation}button{min-height:44px;padding:9px 14px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);font-weight:650;cursor:pointer}button:disabled{cursor:default;opacity:.5}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #c46d16;outline-offset:3px}a{color:var(--primary)}main{width:min(920px,calc(100% - 24px));margin:24px auto 40px;padding:clamp(16px,3vw,32px);background:white;border-radius:24px;box-shadow:0 14px 42px #27314b25}.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}.tag{font-size:.9rem;font-weight:700;color:var(--primary)}h1{font-size:clamp(24px,4vw,34px);margin:8px 0 2px;color:var(--primary)}h2{font-size:1.12rem;margin:0 0 8px}p{margin:5px 0}.muted{color:var(--muted);font-size:.94rem}.toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:20px 0}.select-wrap{flex:1 1 240px}label{display:block;font-weight:650;margin-bottom:5px}select{width:100%;min-height:44px;padding:10px;color:var(--ink);background:white;border:1px solid #aab1c6;border-radius:10px}.panel{border:1px solid var(--line);background:#f8f7ff;border-radius:16px;padding:16px;margin-top:14px}.formula{font-size:clamp(36px,8vw,56px);font-weight:750;text-align:center;line-height:1.3;margin:10px 0 16px}.terms{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}.term{flex:1 1 155px;max-width:260px;border:1px solid #cdd8e5;border-radius:12px;background:#f2f7fd;padding:12px;text-align:center}.term.unknown{background:#fff3e5;border-color:#e4c89c}.term b{display:block;font-size:24px}.term span{display:block;color:var(--muted);font-size:.9rem}.term .val{color:var(--primary);font-size:20px}.choices{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.choices button{min-width:44px;padding:8px 10px}.choices button[aria-pressed="true"]{background:var(--primary);color:white;border-color:var(--primary)}.equation{font-size:clamp(18px,4vw,25px);font-weight:750;overflow-wrap:anywhere}.result{margin-top:12px;padding:14px;background:#f6f6fb;border:1px solid var(--line);border-radius:12px}.result[data-state="correct"]{background:#e8f5ec;border-color:#9fceab;color:var(--good)}.result[data-state="incorrect"]{background:#fff3f5;border-color:#e9bac4;color:var(--bad)}.hint{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;white-space:pre-line}.note{border-top:1px solid var(--line);margin-top:20px;padding-top:12px;color:var(--muted);font-size:.88rem}[hidden]{display:none!important}@media(max-width:620px){main{margin:12px auto 24px;border-radius:16px}.panel{padding:12px}.term{flex-basis:125px;padding:9px}.toolbar button{flex:1}.choices button{min-width:43px;padding:7px 8px}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><span class="tag">元素风暴 · 互动探究</span><a href="index.html">返回专题首页</a></div>
+<h1>化合价推断</h1>
+<p class="muted">观察化学式中的原子个数与已知化合价，改变待推断元素的化合价，比较代数和与目标值。</p>
+<div class="toolbar"><div class="select-wrap"><label for="example">选择例题</label><select id="example"></select></div><button type="button" id="random">随机换一题</button><button type="button" id="reset">重置本题</button></div>
+<section class="panel" aria-labelledby="knownTitle"><h2 id="knownTitle">① 观察化学式与已知条件</h2><div class="formula" id="formula"></div><div id="terms" class="terms"></div><p id="rule" class="muted"></p></section>
+<section class="panel" aria-labelledby="tryTitle"><h2 id="tryTitle">② 选择待推断元素的化合价</h2><p id="question"></p><div class="choices" id="choices" aria-label="候选化合价"></div><div id="result" class="result" role="status" aria-live="polite"><div class="equation" id="equation"></div><p id="feedback"></p></div><p><button type="button" id="hintToggle" aria-expanded="false" aria-controls="hint">查看推导</button></p><div id="hint" class="hint" hidden></div></section>
+<p class="note">化合物中各元素化合价的代数和为 0；带电原子团中各元素化合价的代数和等于原子团电荷数；单质中元素化合价为 0。此处的数值是课本所用的化合价表示，不等同于每个原子实际带有的电荷。例题依据提供的初二科学教材中的常见化合价规则及例子。</p>
+</main>
+<script>
+'use strict';
+// terms: 元素符号、原子个数、已知化合价；null表示待推断项。target为总电荷数。
+const EXAMPLES=[
+ ['HCl',[['H',1,1],['Cl',1,null]],0,'化合物'],
+ ['CCl₄',[['C',1,null],['Cl',4,-1]],0,'化合物'],
+ ['CO₂',[['C',1,null],['O',2,-2]],0,'化合物'],
+ ['SO₃',[['S',1,null],['O',3,-2]],0,'化合物'],
+ ['MgO',[['Mg',1,null],['O',1,-2]],0,'化合物'],
+ ['MgS',[['Mg',1,null],['S',1,-2]],0,'化合物'],
+ ['Na₂S',[['Na',2,null],['S',1,-2]],0,'化合物'],
+ ['CO₃²⁻',[['C',1,null],['O',3,-2]],-2,'原子团'],
+ ['NH₄⁺',[['N',1,null],['H',4,1]],1,'原子团'],
+ ['OH⁻',[['O',1,null],['H',1,1]],-1,'原子团'],
+ ['OH⁻',[['O',1,-2],['H',1,null]],-1,'原子团'],
+ ['FeO',[['Fe',1,null],['O',1,-2]],0,'化合物'],
+ ['Fe₂O₃',[['Fe',2,null],['O',3,-2]],0,'化合物'],
+ ['H₂O',[['H',2,null],['O',1,-2]],0,'化合物'],
+ ['O₂',[['O',2,null]],0,'单质'],
+ ['Cu',[['Cu',1,null]],0,'单质']
+];
+const Model={
+ signed(n){return n>0?'+'+n:n<0?'−'+Math.abs(n):'0';},
+ unknown(example){return example[1].find(t=>t[2]===null);},
+ knownSum(example){return example[1].reduce((sum,t)=>sum+(t[2]===null?0:t[1]*t[2]),0);},
+ answer(example){return (example[2]-this.knownSum(example))/this.unknown(example)[1];},
+ sum(example,value){return this.knownSum(example)+this.unknown(example)[1]*value;},
+ equation(example,value){return example[1].map(([sym,n,v])=>'('+ (v===null?(value===null?'?':this.signed(value)):this.signed(v)) +') × '+n).join(' + ')+' = '+(value===null?'?':this.signed(this.sum(example,value)));}
+};
+const $=id=>document.getElementById(id);let selected=0,value=null,hintOpen=false;
+EXAMPLES.forEach((e,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=e[0]+' · 推断 '+Model.unknown(e)[0];$('example').append(o);});
+for(let n=-7;n<=7;n++){const b=document.createElement('button');b.type='button';b.dataset.valence=String(n);b.textContent=Model.signed(n);b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>{value=n;render();});$('choices').append(b);}
+function render(){const e=EXAMPLES[selected],unknown=Model.unknown(e),target=e[2];$('formula').textContent=e[0];$('terms').replaceChildren();e[1].forEach(([sym,n,v])=>{const card=document.createElement('div');card.className='term'+(v===null?' unknown':'');const symbol=document.createElement('b');symbol.textContent=sym;const count=document.createElement('span');count.textContent='原子个数：'+n;const label=document.createElement('span');label.textContent=v===null?'待推断化合价':'已知化合价';const val=document.createElement('b');val.className='val';val.textContent=v===null?(value===null?'?':Model.signed(value)):Model.signed(v);card.append(symbol,count,label,val);$('terms').append(card);});$('rule').textContent=e[3]==='原子团'?'原子团中，各元素化合价的代数和应等于电荷数 '+Model.signed(target)+'。':e[3]==='单质'?'单质中元素的化合价为 0。':'化合物中，各元素化合价的代数和应为 0。';$('question').textContent='推断 '+e[0]+' 中 '+unknown[0]+' 元素的化合价。';$('equation').textContent=Model.equation(e,value);for(const b of $('choices').querySelectorAll('button'))b.setAttribute('aria-pressed',String(value!==null&&Number(b.dataset.valence)===value));let state='unselected',message='目标代数和：'+Model.signed(target)+'。请先选择一个数值。';if(value!==null){const total=Model.sum(e,value);if(total===target){state='correct';message='正确：'+unknown[0]+' 的化合价为 '+Model.signed(value)+'。';}else{state='incorrect';message='当前代数和为 '+Model.signed(total)+'，目标是 '+Model.signed(target)+'；试着'+(total>target?'减小':'增大')+'待推断的化合价。';}}$('result').dataset.state=state;$('feedback').textContent=message;if(hintOpen){const known=Model.knownSum(e),ans=Model.answer(e);$('hint').textContent='已知部分代数和：'+Model.signed(known)+'。\n设 '+unknown[0]+' 的化合价为 x：'+unknown[1]+' × x + ('+Model.signed(known)+') = '+Model.signed(target)+'。\n所以 x = ('+Model.signed(target)+' − ('+Model.signed(known)+')) ÷ '+unknown[1]+' = '+Model.signed(ans)+'。';}}
+function setExample(i){if(!Number.isInteger(i)||i<0||i>=EXAMPLES.length)return;selected=i;value=null;hintOpen=false;$('example').value=String(i);$('hint').hidden=true;$('hintToggle').textContent='查看推导';$('hintToggle').setAttribute('aria-expanded','false');render();}
+$('example').addEventListener('change',()=>setExample(Number($('example').value)));$('reset').addEventListener('click',()=>setExample(selected));$('random').addEventListener('click',()=>{const other=EXAMPLES.map((_,i)=>i).filter(i=>i!==selected);setExample(other[Math.floor(Math.random()*other.length)]);});$('hintToggle').addEventListener('click',()=>{hintOpen=!hintOpen;$('hint').hidden=!hintOpen;$('hintToggle').textContent=hintOpen?'隐藏推导':'查看推导';$('hintToggle').setAttribute('aria-expanded',String(hintOpen));render();});setExample(0);
+</script>
+</body>
+</html>

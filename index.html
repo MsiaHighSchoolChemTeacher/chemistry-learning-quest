@@ -260,6 +260,7 @@
         }
 
         /* 独立探究入口与错题小结，保留原配色。 */
+        .topic-actions .btn-main { flex: 1; min-width: 0; width: auto; }
         .topic-actions .btn-secondary { margin-top: 12px; flex: 1; padding: 10px; font-size: 15px; min-height: 44px; }
         .lab-link { display: block; margin-top: 14px; padding: 12px; border: 1px solid #d9d4f4; border-radius: 12px; background: #fff; color: var(--primary); text-align: center; font-weight: bold; text-decoration: none; }
         .lab-link:focus-visible { outline: 3px solid var(--warn); outline-offset: 3px; }
@@ -322,6 +323,7 @@
                         <button class="btn-main" type="button" onclick="Game.startPractice(2)">练化合价（8题）</button>
                         <button class="btn-secondary" type="button" onclick="Game.startPractice(2,true)">完整化合价（22题）</button>
                     </div>
+                    <a class="lab-link" href="valence-lab.html">化合价推断 · 操作探究</a>
                 </section>
                 <section class="topic-card" aria-labelledby="formulaTopicTitle">
                     <div class="topic-heading"><span class="topic-number">03</span><h2 id="formulaTopicTitle">化学式</h2></div>
@@ -435,6 +437,8 @@ const DB = [
 // 2015版初二科学下册表2-1（22种）及表3-3新增的4种元素；不当作离子资料使用。
 const ELEMENTS = [["H","氢"],["He","氦"],["Li","锂"],["C","碳"],["N","氮"],["O","氧"],["Na","钠"],["Mg","镁"],["Al","铝"],["Si","硅"],["P","磷"],["S","硫"],["Cl","氯"],["K","钾"],["Ca","钙"],["Fe","铁"],["Cu","铜"],["Zn","锌"],["Ag","银"],["I","碘"],["Au","金"],["Hg","汞"],["Ba","钡"],["Mn","锰"],["F","氟"],["Br","溴"]].map(([sym,elementName])=>({sym,elementName,disp:sym}));
 const FORMULA_PAIRS = [["Na⁺","Cl⁻"],["K⁺","Cl⁻"],["Mg²⁺","Cl⁻"],["Al³⁺","NO₃⁻"],["Na⁺","O²⁻"],["Mg²⁺","O²⁻"],["Al³⁺","O²⁻"],["K⁺","SO₄²⁻"],["Ca²⁺","NO₃⁻"],["Ca²⁺","OH⁻"],["Al³⁺","SO₄²⁻"],["NH₄⁺","SO₄²⁻"],["NH₄⁺","Cl⁻"],["Ca²⁺","CO₃²⁻"],["Fe²⁺","Cl⁻"],["Fe³⁺","SO₄²⁻"],["Cu²⁺","SO₄²⁻"],["Zn²⁺","S²⁻"],["Na⁺","HCO₃⁻"],["Ca²⁺","PO₄³⁻"],["Ba²⁺","SO₄²⁻"],["Ag⁺","Cl⁻"]];
+// 综合闯关仍按原关卡随机选择题型，但化学式只使用审核过的组合。
+const CHALLENGE_FORMULA_PAIRS = [...FORMULA_PAIRS, ...[["H⁺","Cl⁻"],["H⁺","NO₃⁻"],["H⁺","SO₄²⁻"],["H⁺","CO₃²⁻"],["H⁺","HCO₃⁻"],["H⁺","PO₄³⁻"],["H⁺","S²⁻"],["H⁺","O²⁻"],["H⁺","OH⁻"],["Na⁺","OH⁻"],["Na⁺","SO₄²⁻"],["Na⁺","CO₃²⁻"],["Na⁺","NO₃⁻"],["Na⁺","S²⁻"],["K⁺","OH⁻"],["K⁺","NO₃⁻"],["K⁺","CO₃²⁻"],["Mg²⁺","SO₄²⁻"],["Mg²⁺","OH⁻"],["Mg²⁺","NO₃⁻"],["Ca²⁺","Cl⁻"],["Ca²⁺","SO₄²⁻"],["Ca²⁺","S²⁻"],["Zn²⁺","Cl⁻"],["Zn²⁺","SO₄²⁻"],["Zn²⁺","NO₃⁻"],["Zn²⁺","O²⁻"],["Cu²⁺","O²⁻"],["Cu²⁺","Cl⁻"],["Cu²⁺","NO₃⁻"],["Fe²⁺","SO₄²⁻"],["Fe³⁺","NO₃⁻"],["Fe³⁺","O²⁻"],["NH₄⁺","NO₃⁻"],["NH₄⁺","CO₃²⁻"],["NH₄⁺","HCO₃⁻"],["Ag⁺","NO₃⁻"],["Ag⁺","S²⁻"],["Ba²⁺","Cl⁻"],["Ba²⁺","NO₃⁻"]]];
 const VALENCE_EXAMPLES = {"H⁺":"HCl","Na⁺":"NaCl","K⁺":"KCl","Ag⁺":"AgCl","Mg²⁺":"MgO","Ca²⁺":"CaO","Ba²⁺":"BaCl2","Zn²⁺":"ZnO","Al³⁺":"Al2O3","Cl⁻":"HCl","O²⁻":"MgO","Cu²⁺":"CuO","Fe²⁺":"FeO","Fe³⁺":"Fe2O3","S²⁻":"Na2S"};
 function ionQuestionName(item) {
     if (item.disp === 'Fe²⁺') return '二价铁离子（亚铁离子）';
@@ -802,7 +806,7 @@ const Game = {
             }
             else if (type === 'formula') {
                 q.type = 'formula';
-                q.tag = '写化学式';
+                q.tag = this.mode === 'challenge' ? '写化学式 · 形式配比' : '写化学式';
                 const cats = pool.filter(i => i.type === 'cat');
                 const ans = pool.filter(i => i.type === 'an');
                 
@@ -813,8 +817,8 @@ const Game = {
                         const available = pairs.filter(pair => !this.history.includes('form_' + pair.cat.disp + '_' + pair.an.disp));
                         ({ cat, an } = Utils.rand(available));
                     } else {
-                        cat = Utils.rand(cats);
-                        an = Utils.rand(ans);
+                        cat = Utils.rand(cats.filter(c => CHALLENGE_FORMULA_PAIRS.some(pair => pair[0] === c.disp && ans.some(a => a.disp === pair[1]))));
+                        an = Utils.rand(ans.filter(a => CHALLENGE_FORMULA_PAIRS.some(pair => pair[0] === cat.disp && pair[1] === a.disp)));
                     }
                 } else {
                     cat = Utils.rand(DB.filter(i => i.type === 'cat'));
@@ -823,7 +827,7 @@ const Game = {
                 
                 q.html = `
                     <div class="ion-block" style="color:#0984e3">${Utils.toSub(cat.disp)}</div>
-                    <div>+</div>
+                    <div>与</div>
                     <div class="ion-block" style="color:#d63031">${Utils.toSub(an.disp)}</div>
                 `;
                 
@@ -845,7 +849,7 @@ const Game = {
                 if (cat.sym === 'H' && an.sym === 'OH') q.ans = 'H2O';
                 if (cat.sym === 'H' && an.sym === 'HCO3') q.ans = 'H2CO3';
                 q.displayAns = Utils.normalToSubscript(q.ans);
-                q.hint = this.isFirstQuestion ? "正价在前，负价在后 (大小写敏感)" : ""; // 只在第一题显示完整提示
+                q.hint = this.isFirstQuestion ? "按组成资料写最简比；本题不是反应方程式。" : ""; // 只在第一题显示完整提示
                 q.data = { cat, an, cCount, aCount }; 
                 signature = "form_" + cat.disp + "_" + an.disp;
             }

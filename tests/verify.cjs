@@ -424,6 +424,18 @@ test('independent formula practice uses the selected common compounds rather tha
   assert.deepEqual(seen,['NaCl','KCl','MgCl2','Al(NO3)3','Na2O','MgO','Al2O3','K2SO4','Ca(NO3)2','Ca(OH)2','Al2(SO4)3','(NH4)2SO4','NH4Cl','CaCO3','FeCl2','Fe2(SO4)3','CuSO4','ZnS','NaHCO3','Ca3(PO4)2','BaSO4','AgCl']);
 });
 
+
+test('all 62 selected challenge formula pairs generate independently checked formulas',()=>{
+ const expected=[["Na⁺","Cl⁻","NaCl"],["K⁺","Cl⁻","KCl"],["Mg²⁺","Cl⁻","MgCl2"],["Al³⁺","NO₃⁻","Al(NO3)3"],["Na⁺","O²⁻","Na2O"],["Mg²⁺","O²⁻","MgO"],["Al³⁺","O²⁻","Al2O3"],["K⁺","SO₄²⁻","K2SO4"],["Ca²⁺","NO₃⁻","Ca(NO3)2"],["Ca²⁺","OH⁻","Ca(OH)2"],["Al³⁺","SO₄²⁻","Al2(SO4)3"],["NH₄⁺","SO₄²⁻","(NH4)2SO4"],["NH₄⁺","Cl⁻","NH4Cl"],["Ca²⁺","CO₃²⁻","CaCO3"],["Fe²⁺","Cl⁻","FeCl2"],["Fe³⁺","SO₄²⁻","Fe2(SO4)3"],["Cu²⁺","SO₄²⁻","CuSO4"],["Zn²⁺","S²⁻","ZnS"],["Na⁺","HCO₃⁻","NaHCO3"],["Ca²⁺","PO₄³⁻","Ca3(PO4)2"],["Ba²⁺","SO₄²⁻","BaSO4"],["Ag⁺","Cl⁻","AgCl"],["H⁺","Cl⁻","HCl"],["H⁺","NO₃⁻","HNO3"],["H⁺","SO₄²⁻","H2SO4"],["H⁺","CO₃²⁻","H2CO3"],["H⁺","HCO₃⁻","H2CO3"],["H⁺","PO₄³⁻","H3PO4"],["H⁺","S²⁻","H2S"],["H⁺","O²⁻","H2O"],["H⁺","OH⁻","H2O"],["Na⁺","OH⁻","NaOH"],["Na⁺","SO₄²⁻","Na2SO4"],["Na⁺","CO₃²⁻","Na2CO3"],["Na⁺","NO₃⁻","NaNO3"],["Na⁺","S²⁻","Na2S"],["K⁺","OH⁻","KOH"],["K⁺","NO₃⁻","KNO3"],["K⁺","CO₃²⁻","K2CO3"],["Mg²⁺","SO₄²⁻","MgSO4"],["Mg²⁺","OH⁻","Mg(OH)2"],["Mg²⁺","NO₃⁻","Mg(NO3)2"],["Ca²⁺","Cl⁻","CaCl2"],["Ca²⁺","SO₄²⁻","CaSO4"],["Ca²⁺","S²⁻","CaS"],["Zn²⁺","Cl⁻","ZnCl2"],["Zn²⁺","SO₄²⁻","ZnSO4"],["Zn²⁺","NO₃⁻","Zn(NO3)2"],["Zn²⁺","O²⁻","ZnO"],["Cu²⁺","O²⁻","CuO"],["Cu²⁺","Cl⁻","CuCl2"],["Cu²⁺","NO₃⁻","Cu(NO3)2"],["Fe²⁺","SO₄²⁻","FeSO4"],["Fe³⁺","NO₃⁻","Fe(NO3)3"],["Fe³⁺","O²⁻","Fe2O3"],["NH₄⁺","NO₃⁻","NH4NO3"],["NH₄⁺","CO₃²⁻","(NH4)2CO3"],["NH₄⁺","HCO₃⁻","NH4HCO3"],["Ag⁺","NO₃⁻","AgNO3"],["Ag⁺","S²⁻","Ag2S"],["Ba²⁺","Cl⁻","BaCl2"],["Ba²⁺","NO₃⁻","Ba(NO3)2"]];
+ for(const [c,a,formula] of expected){
+  const e=environment(); e.Utils.rand=arr=>typeof arr[0]==='string'?arr.find(x=>x==='formula'):arr.find(x=>x.disp===c)||arr.find(x=>x.disp===a);
+  e.Game.startChallenge();e.Game.stageIdx=3;e.Game.state='playing';e.Game.nextQuestion();
+  assert.equal(e.Game.currentQ.data.cat.disp,c);assert.equal(e.Game.currentQ.data.an.disp,a);assert.equal(e.Game.currentQ.ans,formula);
+  assert.equal(e.Game.currentQ.data.cat.val*e.Game.currentQ.data.cCount+e.Game.currentQ.data.an.val*e.Game.currentQ.data.aCount,0);
+  e.setInput(e.Game.currentQ.displayAns);e.enter();assert.equal(e.Game.score,15);
+ }
+});
+
 for(const result of results) console.log(`${result.status} ${result.name}${result.detail?' :: '+result.detail:''}`);
 const passed=results.filter(x=>x.status==='PASS').length;
 console.log(JSON.stringify({source:file,checks:results.length,passed,failed:results.length-passed},null,2));
