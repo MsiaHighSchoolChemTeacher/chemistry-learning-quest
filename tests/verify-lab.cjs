@@ -1,0 +1,22 @@
+'use strict';
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const html=fs.readFileSync(path.join(__dirname,'..','ion-lab.html'),'utf8');
+const src=html.match(/<script>([\s\S]*?)<\/script>/)[1].split('const $=')[0];
+const {Model,IONS,PAIRS}=new Function(src+';return {Model,IONS,PAIRS}')();
+const expected=['NaCl','KCl','MgCl2','Al(NO3)3','Na2O','MgO','Al2O3','K2SO4','Ca(NO3)2','Ca(OH)2','Al2(SO4)3','(NH4)2SO4','NH4Cl','CaCO3','FeCl2','Fe2(SO4)3','CuSO4','ZnS','NaHCO3','Ca3(PO4)2','BaSO4','AgCl'];
+assert.equal(PAIRS.length,expected.length);
+let count=0;
+PAIRS.forEach(([c,a],i)=>{
+ const cat=IONS[c],an=IONS[a],t=Model.target(cat,an);
+ assert.equal(t.formula,expected[i]);
+ assert.equal(Model.evaluate(cat,an,t.nc,t.na).status,'balanced');
+ assert.equal(Model.evaluate(cat,an,2*t.nc,2*t.na).status,'multiple');
+ assert.equal(Model.evaluate(cat,an,0,0).status,'empty');
+ assert.equal(Model.evaluate(cat,an,1,0).status,'incomplete');
+ assert.equal(Model.matches(Model.sub(t.formula),t.formula),true);
+ assert.equal(Model.matches(t.formula.toLowerCase(),t.formula),false);
+ count+=7;
+});
+console.log(count+' lab checks passed');

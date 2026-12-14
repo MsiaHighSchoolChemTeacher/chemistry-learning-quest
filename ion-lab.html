@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>离子配比实验 | 元素风暴</title>
+<style>
+:root{--primary:#4834d4;--ink:#253047;--muted:#526174;--line:#dcddec;--pos:#155d9b;--neg:#a72b45;--good:#236b38;--paper:#fff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:linear-gradient(135deg,#f5f7fa,#c3cfe2);color:var(--ink);line-height:1.6}button,select,input{font:inherit}button,a,select,input{touch-action:manipulation}button{cursor:pointer;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);padding:9px 14px;font-weight:650;min-height:44px}button:disabled{opacity:.46;cursor:default}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #c46d16;outline-offset:3px}button.primary{background:var(--primary);color:#fff;border-color:var(--primary)}a{color:var(--primary)}main{width:min(1040px,calc(100% - 24px));margin:24px auto 40px;padding:clamp(16px,3vw,32px);background:var(--paper);border-radius:24px;box-shadow:0 14px 42px #27314b25}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.tag{color:var(--primary);font-weight:700;font-size:.9rem;letter-spacing:.04em}h1{margin:8px 0 2px;color:var(--primary);font-size:clamp(24px,4vw,34px)}h2{font-size:1.12rem;margin:0 0 8px}p{margin:5px 0}.muted{color:var(--muted);font-size:.94rem}.toolbar{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:20px 0}.select-wrap{flex:1 1 220px}label{font-weight:650;display:block;margin-bottom:5px}select,input{width:100%;border:1px solid #aab1c6;border-radius:10px;padding:10px;color:var(--ink);background:#fff;min-height:44px}.step{margin-top:20px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel{border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}.positive{background:#f1f7fd}.negative{background:#fff3f5}.positive h2,.positive .total{color:var(--pos)}.negative h2,.negative .total{color:var(--neg)}.controls{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px 0}.controls button{min-width:48px;font-size:1.45rem;line-height:1}.count{font-size:1.55rem;font-weight:750;min-width:3ch;text-align:center}.ion-label{font-size:1.45rem;font-weight:750}.tray{display:flex;flex-wrap:wrap;gap:7px;align-content:flex-start;min-height:108px;padding:10px;border-radius:12px;background:#ffffffb5;border:1px dashed #aab1c6}.tile{min-width:52px;min-height:50px;padding:6px;border-radius:9px;border:1px solid currentColor;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;font-weight:700;line-height:1.15}.positive .tile{color:var(--pos);background:#e2effc}.negative .tile{color:var(--neg);background:#fbe0e8}.marks{font-size:.8rem;letter-spacing:2px;white-space:nowrap}.empty{color:var(--muted);font-size:.88rem;align-self:center}.total{font-weight:700;margin-top:9px}.result{margin-top:14px;border:1px solid var(--line);border-radius:15px;padding:14px 16px;background:#f6f6fb}.result[data-status="balanced"]{background:#e8f5ec;border-color:#9fceab}.result[data-status="multiple"]{background:#fff7e8;border-color:#e1c17d}.equation{font-size:clamp(18px,3.8vw,25px);font-weight:750;overflow-wrap:anywhere}.status{font-weight:700;margin-top:5px}.formula-box{background:#f8f7ff;border-color:#dedaf7}.formula-box input{font-size:1.35rem;font-weight:700;max-width:440px}.keys,.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.keys button{padding:7px 12px;min-width:44px}.feedback{min-height:1.7em;font-weight:650;overflow-wrap:anywhere;margin-top:8px}.feedback[data-correct="yes"]{color:var(--good)}.feedback[data-correct="no"]{color:var(--neg)}.hint{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px;white-space:pre-line}.note{margin-top:20px;border-top:1px solid var(--line);padding-top:12px;font-size:.88rem;color:var(--muted)}[hidden]{display:none!important}@media(max-width:620px){main{margin:12px auto 24px;border-radius:16px}.grid{grid-template-columns:1fr;gap:10px}.tray{min-height:65px}.panel{padding:12px}.toolbar{gap:8px}.toolbar button{flex:1}.controls{margin:6px 0}.top{font-size:.92rem}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><span class="tag">元素风暴 · 互动探究</span><a href="index.html">返回专题首页</a></div>
+<h1>离子配比实验</h1>
+<p class="muted">增减阳离子和阴离子的个数，观察电荷代数和，找出最简整数比，再写出化学式。</p>
+<div class="toolbar">
+<div class="select-wrap"><label for="pair">选择离子组合</label><select id="pair"></select></div>
+<button id="random" type="button">随机换一组</button><button id="reset" type="button">重置本组</button>
+</div>
+<h2>① 调整离子个数</h2>
+<div class="grid">
+<section class="panel positive" aria-labelledby="catTitle"><h2 id="catTitle">阳离子</h2><div class="ion-label" id="catLabel"></div><div class="controls"><button id="catMinus" type="button" aria-label="减少一个阳离子">−</button><output class="count" id="catCount">0</output><button id="catPlus" type="button" aria-label="增加一个阳离子">+</button></div><div class="tray" id="catTray" aria-label="阳离子示意图"></div><p class="total" id="catTotal"></p></section>
+<section class="panel negative" aria-labelledby="anTitle"><h2 id="anTitle">阴离子</h2><div class="ion-label" id="anLabel"></div><div class="controls"><button id="anMinus" type="button" aria-label="减少一个阴离子">−</button><output class="count" id="anCount">0</output><button id="anPlus" type="button" aria-label="增加一个阴离子">+</button></div><div class="tray" id="anTray" aria-label="阴离子示意图"></div><p class="total" id="anTotal"></p></section>
+</div>
+<div id="result" class="result" role="status" aria-live="polite"><div class="equation" id="equation"></div><p class="status" id="status"></p><p class="muted" id="guidance"></p></div>
+<section class="step panel formula-box" aria-labelledby="formulaTitle"><h2 id="formulaTitle">② 写出化学式</h2><p id="formulaPrompt" class="muted">先让两种离子达到最简的电中性配比。</p>
+<label for="formula">你的化学式</label><input id="formula" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如 NaCl" disabled>
+<div class="keys" id="keys" aria-label="化学式快捷输入"><button type="button" data-key="(">(</button><button type="button" data-key=")">)</button><button type="button" data-key="₂">₂</button><button type="button" data-key="₃">₃</button><button type="button" data-key="₄">₄</button><button type="button" data-key="delete" aria-label="删除光标前字符">删除</button></div>
+<div class="actions"><button type="button" class="primary" id="check" disabled>检查化学式</button><button type="button" id="hintToggle" aria-expanded="false" aria-controls="hint">查看提示</button></div><div id="feedback" class="feedback" role="status" aria-live="polite"></div><div id="hint" class="hint" hidden></div>
+</section>
+<p class="note">这是离子化合物的组成与书写模型：图中每个小块代表一个离子，正负号表示单位电荷数。用于确定选定离子在化学式中的最简个数比，并不表示真实晶格结构、离子大小或混合后的反应。带“旧版”标记的组合涉及旧版教材所列资料。</p>
+</main>
+<script>
+'use strict';
+const IONS = {
+ Na:['Na','Na⁺',1,false], K:['K','K⁺',1,false], Mg:['Mg','Mg²⁺',2,false], Ca:['Ca','Ca²⁺',2,false], Al:['Al','Al³⁺',3,false], Fe2:['Fe','Fe²⁺',2,false], Fe3:['Fe','Fe³⁺',3,false], Cu:['Cu','Cu²⁺',2,false], Zn:['Zn','Zn²⁺',2,false], NH4:['NH4','NH₄⁺',1,true], Ag:['Ag','Ag⁺',1,false], Ba:['Ba','Ba²⁺',2,false],
+ Cl:['Cl','Cl⁻',-1,false], O:['O','O²⁻',-2,false], S:['S','S²⁻',-2,false], OH:['OH','OH⁻',-1,true], NO3:['NO3','NO₃⁻',-1,true], SO4:['SO4','SO₄²⁻',-2,true], CO3:['CO3','CO₃²⁻',-2,true], HCO3:['HCO3','HCO₃⁻',-1,true], PO4:['PO4','PO₄³⁻',-3,true]
+};
+// 明确选用常见离子化合物，不以任意交叉组合代替真实物质。
+const PAIRS = [ ['Na','Cl'],['K','Cl'],['Mg','Cl'],['Al','NO3'],['Na','O'],['Mg','O'],['Al','O'],['K','SO4'],['Ca','NO3'],['Ca','OH'],['Al','SO4'],['NH4','SO4'],['NH4','Cl'],['Ca','CO3'],['Fe2','Cl'],['Fe3','SO4'],['Cu','SO4'],['Zn','S'],['Na','HCO3'],['Ca','PO4',true],['Ba','SO4',true],['Ag','Cl',true] ];
+const Model = {
+ gcd(a,b){while(b){const t=a%b;a=b;b=t;}return a;},
+ signed(n){return n>0?'+'+n:n<0?'−'+Math.abs(n):'0';},
+ sub(s){return s.replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[Number(d)]);},
+ normal(s){return String(s).trim().replace(/[₀₁₂₃₄₅₆₇₈₉]/g,d=>String('₀₁₂₃₄₅₆₇₈₉'.indexOf(d)));},
+ part(ion,n){return n===1?ion[0]:(ion[3]?'('+ion[0]+')':ion[0])+n;},
+ target(c,a){const divisor=this.gcd(c[2],-a[2]);const nc=-a[2]/divisor,na=c[2]/divisor;return {nc,na,formula:this.part(c,nc)+this.part(a,na)};},
+ evaluate(c,a,nc,na){const positive=c[2]*nc,negative=a[2]*na,net=positive+negative;let status;
+  if(!nc&&!na)status='empty';else if(!nc||!na)status='incomplete';else if(net!==0)status='unbalanced';else if(this.gcd(nc,na)!==1)status='multiple';else status='balanced';
+  return {positive,negative,net,status};},
+ matches(raw,formula){return this.normal(raw)===formula;}
+};
+const $=id=>document.getElementById(id);
+let selected=0, nc=0, na=0, hintOpen=false;
+const pairIons=()=>PAIRS[selected].slice(0,2).map(key=>IONS[key]);
+PAIRS.forEach((pair,index)=>{const opt=document.createElement('option');opt.value=String(index);opt.textContent=IONS[pair[0]][1]+' 与 '+IONS[pair[1]][1]+(pair[2]?'（旧版）':'');$('pair').append(opt);});
+function tray(id,ion,count){const el=$(id);el.replaceChildren();if(!count){const empty=document.createElement('span');empty.className='empty';empty.textContent='暂未放入离子';el.append(empty);return;}for(let i=0;i<count;i++){const tile=document.createElement('div');tile.className='tile';const sym=document.createElement('span');sym.textContent=ion[1];const marks=document.createElement('span');marks.className='marks';marks.textContent=(ion[2]>0?'+':'−').repeat(Math.abs(ion[2]));tile.append(sym,marks);el.append(tile);}}
+function feedback(message='',correct=''){ $('feedback').textContent=message;$('feedback').dataset.correct=correct; }
+function resetFormula(){ $('formula').value='';feedback(); }
+function render(){const [c,a]=pairIons();const r=Model.evaluate(c,a,nc,na);const enabled=r.status==='balanced';$('catLabel').textContent=c[1];$('anLabel').textContent=a[1];$('catCount').textContent=nc;$('anCount').textContent=na;tray('catTray',c,nc);tray('anTray',a,na);$('catMinus').disabled=nc===0;$('anMinus').disabled=na===0;$('catPlus').disabled=nc===9;$('anPlus').disabled=na===9;$('catTotal').textContent='正电荷总数：'+Model.signed(r.positive);$('anTotal').textContent='负电荷总数：'+Model.signed(r.negative);$('equation').textContent='('+Model.signed(c[2])+') × '+nc+' + ('+Model.signed(a[2])+') × '+na+' = '+Model.signed(r.net);$('result').dataset.status=r.status;
+ const statuses={empty:['尚未建立配比','先分别放入至少一个阳离子和一个阴离子。'],incomplete:['只有一类离子','还需要加入另一类离子。'],unbalanced:['总电荷不为 0','目前'+(r.net>0?'正电荷':'负电荷')+'较多，试着增减离子。'],multiple:['已达电中性，但不是最简整数比','将两种离子个数按同一公因数约简。'],balanced:['电中性 · 最简整数比','当前阳离子与阴离子的个数比为 '+nc+'∶'+na+'，可以书写化学式。']};
+ $('status').textContent=statuses[r.status][0];$('guidance').textContent=statuses[r.status][1];$('formula').disabled=!enabled;$('check').disabled=!enabled;for(const key of $('keys').querySelectorAll('button'))key.disabled=!enabled;$('formulaPrompt').textContent=enabled?'写出对应的化学式。原子团有多个时需要括号；下标为 1 时省略。':'先让两种离子达到最简的电中性配比。';$('formula').placeholder=enabled?'输入化学式':'完成配比后解锁';
+ if(hintOpen){const t=Model.target(c,a);$('hint').textContent='最简配比：'+t.nc+'∶'+t.na+'。\n书写：先写阳离子对应部分，再写阴离子对应部分；原子团数量大于 1 时加括号。\n规范化学式：'+Model.sub(t.formula);}}
+function change(which,delta){if(which==='cat')nc=Math.max(0,Math.min(9,nc+delta));else na=Math.max(0,Math.min(9,na+delta));resetFormula();render();}
+function setPair(index){if(!Number.isInteger(index)||index<0||index>=PAIRS.length)return;selected=index;$('pair').value=String(index);nc=na=0;hintOpen=false;$('hint').hidden=true;$('hintToggle').setAttribute('aria-expanded','false');$('hintToggle').textContent='查看提示';resetFormula();render();}
+function check(){const [c,a]=pairIons();if(Model.evaluate(c,a,nc,na).status!=='balanced')return;const value=$('formula').value;if(!value.trim()){feedback('请先输入化学式。','no');return;}const answer=Model.target(c,a).formula;if(Model.matches(value,answer)){feedback('正确！'+Model.sub(answer)+'，最简离子个数比为 '+nc+'∶'+na+'。','yes');return;}let message='还不正确，请核对阳离子与阴离子的个数比、下标和括号。';if(Model.normal(value).toUpperCase()===answer.toUpperCase()&&Model.normal(value)!==answer)message='请检查元素符号的字母大小写。';if(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻+]/.test(value))message='化学式的组成数字写在右下角，不带离子电荷。';feedback(message,'no');}
+$('pair').addEventListener('change',()=>setPair(Number($('pair').value)));$('random').addEventListener('click',()=>{const other=PAIRS.map((_,i)=>i).filter(i=>i!==selected);setPair(other[Math.floor(Math.random()*other.length)]);});$('reset').addEventListener('click',()=>setPair(selected));
+for(const [id,which,delta] of [['catMinus','cat',-1],['catPlus','cat',1],['anMinus','an',-1],['anPlus','an',1]])$(id).addEventListener('click',()=>change(which,delta));
+$('hintToggle').addEventListener('click',()=>{hintOpen=!hintOpen;$('hint').hidden=!hintOpen;$('hintToggle').setAttribute('aria-expanded',String(hintOpen));$('hintToggle').textContent=hintOpen?'隐藏提示':'查看提示';render();});$('check').addEventListener('click',check);$('formula').addEventListener('input',()=>feedback());$('formula').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();check();}});
+for(const button of $('keys').querySelectorAll('button')){button.addEventListener('mousedown',e=>e.preventDefault());button.addEventListener('click',()=>{const input=$('formula');if(input.disabled)return;let start=input.selectionStart,end=input.selectionEnd;const key=button.dataset.key;if(key==='delete'){if(start===end)start=Math.max(0,start-1);input.setRangeText('',start,end,'end');}else input.setRangeText(key,start,end,'end');feedback();input.focus();});}
+setPair(0);
+</script>
+</body>
+</html>
