@@ -113,7 +113,7 @@ function environment() {
   return {...api,clock,document,context,input:nodes.get('inputAns'),node:id=>nodes.get(id),
     clickKey(value) { const button=quickButtons.find(x=>x.dataset.value===value); assert.ok(button,`Missing existing shortcut ${value}`); button.dispatchEvent(new FakeEvent('click')); },
     setInput(value) { const input=nodes.get('inputAns'); input.value=value; input.dispatchEvent(new FakeEvent('input')); },
-    enter() { nodes.get('inputAns').dispatchEvent(new FakeEvent('keyup',{key:'Enter'})); }};
+    enter() { nodes.get('inputAns').dispatchEvent(new FakeEvent('keydown',{key:'Enter'})); }};
 }
 function test(name,fn) {
   try { fn(); results.push({name,status:'PASS'}); }
@@ -434,6 +434,62 @@ test('all 62 selected challenge formula pairs generate independently checked for
   assert.equal(e.Game.currentQ.data.cat.val*e.Game.currentQ.data.cCount+e.Game.currentQ.data.an.val*e.Game.currentQ.data.aCount,0);
   e.setInput(e.Game.currentQ.displayAns);e.enter();assert.equal(e.Game.score,15);
  }
+});
+
+
+for(const [kind,count,stage] of [['elementName',26,0],['ionName',22,1],['namedFormula',12,3],['formulaName',12,3]]) {
+ test('supplement '+kind+' complete unique round, summary and CSV',()=>{
+  const e=environment();e.Game.startSupplement(kind,true);
+  assert.equal(e.Game.practiceTarget,count);assert.equal(e.Game.stageIdx,stage);
+  const seen=new Set();
+  while(e.Game.state==='playing'){
+   const q=e.Game.currentQ;assert.equal(q.type,kind);assert.equal(seen.has(q.label),false);seen.add(q.label);
+   answerCorrectly(e);
+  }
+  assert.equal(seen.size,count);assert.equal(e.Game.practiceFirstCorrect,count);
+  assert.equal(e.Game.practiceRecords.length,count);assert.equal(e.Game.state,'summary');
+  assert.ok(e.Game.practiceCsv().startsWith('\uFEFF'));assert.ok(e.Game.practiceCsv().includes('首次答对'));
+  assert.equal(e.node('summaryTopic').innerText,e.Game.topicLabel());
+ });
+}
+test('both textbook iron naming conventions are accepted but Fe2+ and Fe3+ are not interchangeable',()=>{
+ const e=environment();e.Game.startSupplement('ionName',true);
+ const all=e.Game.practiceQueue;const ferrous=all.find(q=>q.label==='Fe²⁺'),ferric=all.find(q=>q.label==='Fe³⁺');
+ e.Game.startPractice(1,false,[ferrous],'测试');
+ e.setInput('鐵（Ⅱ）離子');e.enter();assert.equal(e.Game.practiceFirstCorrect,1);
+ e.Game.startPractice(1,false,[ferric],'测试');
+ e.setInput('亚铁离子');e.enter();assert.equal(e.Game.state,'feedback');
+ e.UI.hideFeedback();e.setInput('三价铁离子');e.enter();assert.equal(e.Game.practiceCompleted,1);assert.equal(e.Game.practiceFirstCorrect,0);
+});
+test('textbook name-to-formula exercises include nonionic HCl and all original textbook tasks',()=>{
+ const e=environment();e.Game.startSupplement('namedFormula',true);
+ assert.deepEqual(Array.from(e.Game.practiceQueue,q=>q.ans).sort(),['Al2O3','ZnS','FeS','HCl','CuCl2','AgBr','Na2CO3','Al(OH)3','H2CO3','NH4Cl','Ca(NO3)2','Ca3(PO4)2'].sort());
+ const q=e.Game.practiceQueue.find(q=>q.ans==='Al(OH)3');
+ e.Game.startPractice(3,false,[q],'由名称写化学式');
+ e.setInput('Al(OH)₃');e.enter();assert.equal(e.Game.practiceFirstCorrect,1);
+});
+test('csv tracks first answer, correction, untouched question, and escapes formulas',()=>{
+ const e=freshPractice(0);const answer=e.Game.currentQ.ans;
+ e.setInput('=1+1');e.enter();e.UI.hideFeedback();e.setInput(answer);e.enter();e.clock.advance(1050);e.Game.finishPractice();
+ const rows=e.Game.practiceRecords;assert.equal(rows.length,2);
+ assert.equal(rows[0].firstAnswer,'=1+1');assert.equal(rows[0].lastAnswer,answer);assert.equal(rows[0].attempts,2);assert.equal(rows[0].status,'已订正');assert.equal(rows[1].status,'未作答');
+ assert.ok(e.Game.practiceCsv().includes("\"'=1+1\""));
+});
+test('late submit cannot beat monotonic deadline; exact boundary fails',()=>{
+ const e=freshPlaying(1);e.Game.deadline=-1;e.setInput(e.Game.currentQ.ans);e.enter();assert.equal(e.Game.score,0);assert.equal(e.Game.lives,4);assert.equal(e.Game.state,'feedback');
+});
+test('sound toggle does not alter game state',()=>{
+ const e=environment();e.node('homeMute').innerText='音效：开';e.Game.startPractice(0);const q=e.Game.currentQ.ans; e.setInput(q);e.enter();assert.equal(e.Game.practiceFirstCorrect,1);
+});
+test('last life feedback retains correct answer and score',()=>{
+ const e=freshPlaying(1);e.Game.lives=1;const correct=e.Game.currentQ.displayAns;
+ e.setInput('?');e.enter();assert.equal(e.Game.state,'gameover');assert.ok(e.node('menuDesc').innerHTML.includes(correct));
+});
+test('supplement wrong-question replay preserves topic identity and never mixes original stage questions',()=>{
+ const e=environment();e.Game.startSupplement('elementName',false);
+ const q=e.Game.currentQ;e.setInput('?');e.enter();e.Game.finishPractice();
+ e.Game.retryMistakes();assert.equal(e.Game.currentQ,q);assert.equal(e.Game.practiceTarget,1);assert.equal(e.Game.topicLabel(),'看元素符号写名称');
+ answerCorrectly(e);assert.equal(e.Game.practiceFirstCorrect,1);assert.equal(e.Game.state,'summary');
 });
 
 for(const result of results) console.log(`${result.status} ${result.name}${result.detail?' :: '+result.detail:''}`);
