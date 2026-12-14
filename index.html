@@ -259,6 +259,16 @@
             .summary-stat strong { font-size: 24px; }
         }
 
+        /* 独立探究入口与错题小结，保留原配色。 */
+        .topic-actions .btn-secondary { margin-top: 12px; flex: 1; padding: 10px; font-size: 15px; min-height: 44px; }
+        .lab-link { display: block; margin-top: 14px; padding: 12px; border: 1px solid #d9d4f4; border-radius: 12px; background: #fff; color: var(--primary); text-align: center; font-weight: bold; text-decoration: none; }
+        .lab-link:focus-visible { outline: 3px solid var(--warn); outline-offset: 3px; }
+        .mistake-summary { text-align: left; padding: 14px; margin: 15px 0 0; border: 1px solid #e3e0f6; border-radius: 12px; background: #f8f7ff; }
+        .mistake-summary h2 { font-size: 17px; margin-bottom: 8px; color: #2c3e50; }
+        #mistakeList { font-size: 15px; line-height: 1.8; white-space: pre-line; overflow-wrap: anywhere; max-height: 280px; overflow-y: auto; }
+        @media (prefers-reduced-motion: reduce) {
+            .molecule, .danger-flash, .heart-beat, .screen-shake, .pop, .laser-effect.active, .animate { animation: none !important; }
+        }
     </style>
 </head>
 <body class="view-home">
@@ -294,25 +304,29 @@
         <section id="homeArea" aria-labelledby="homeTitle">
             <h1 class="home-title" id="homeTitle" tabindex="-1">元素风暴</h1>
             <p class="home-subtitle">初中科学 · 化学基础练习</p>
-            <p class="home-note">选择今天要练的专题，不用先通关。<br>每轮 8 题，不计时；答错后可以看解析、再订正。</p>
+            <p class="home-note">按专题独立练习，或先做互动探究。<br>可选 8 题速练或完整练习；不限时，答错可订正。</p>
             <div class="topic-list">
                 <section class="topic-card" aria-labelledby="elementTopicTitle">
                     <div class="topic-heading"><span class="topic-number">01</span><h2 id="elementTopicTitle">元素符号</h2></div>
-                    <p>从中文名称写出元素符号，练习字母大小写。</p>
-                    <div class="topic-actions"><button class="btn-main" type="button" onclick="Game.startPractice(0)">练元素符号</button></div>
+                    <p>从中文名称写出元素符号，练习字母大小写。涵盖教材表格所列的 26 种元素。</p>
+                    <div class="topic-actions"><button class="btn-main" type="button" onclick="Game.startPractice(0)">练元素符号（8题）</button><button class="btn-secondary" type="button" onclick="Game.startPractice(0,true)">完整练习（26题）</button></div>
                 </section>
                 <section class="topic-card" aria-labelledby="ionTopicTitle">
                     <div class="topic-heading"><span class="topic-number">02</span><h2 id="ionTopicTitle">离子符号与化合价</h2></div>
-                    <p>分开练习两种写法，辨清电荷与化合价的表示方式。</p>
+                    <p>离子符号与化合价分别练习；各含 22 项基础资料。</p>
                     <div class="topic-actions">
-                        <button class="btn-main" type="button" onclick="Game.startPractice(1)">练离子符号</button>
-                        <button class="btn-main" type="button" onclick="Game.startPractice(2)">练化合价</button>
+                        <button class="btn-main" type="button" onclick="Game.startPractice(1)">练离子符号（8题）</button>
+                        <button class="btn-secondary" type="button" onclick="Game.startPractice(1,true)">完整离子符号（22题）</button>
+                    </div>
+                    <div class="topic-actions">
+                        <button class="btn-main" type="button" onclick="Game.startPractice(2)">练化合价（8题）</button>
+                        <button class="btn-secondary" type="button" onclick="Game.startPractice(2,true)">完整化合价（22题）</button>
                     </div>
                 </section>
                 <section class="topic-card" aria-labelledby="formulaTopicTitle">
                     <div class="topic-heading"><span class="topic-number">03</span><h2 id="formulaTopicTitle">化学式</h2></div>
-                    <p>根据给定离子确定个数比，练习下标和括号。</p>
-                    <div class="topic-actions"><button class="btn-main" type="button" onclick="Game.startPractice(3)">练化学式</button></div>
+                    <p>选定 22 组常见离子化合物的组成资料，练习最简个数比、下标和括号。</p>
+                    <a class="lab-link" href="ion-lab.html">离子配比实验 · 操作探究</a><div class="topic-actions"><button class="btn-main" type="button" onclick="Game.startPractice(3)">练化学式（8题）</button><button class="btn-secondary" type="button" onclick="Game.startPractice(3,true)">完整练习（22题）</button></div>
                 </section>
             </div>
             <section class="challenge-entry" aria-labelledby="challengeTitle">
@@ -364,8 +378,10 @@
             </div>
             <p class="summary-message" id="summaryMessage"></p>
             <p class="home-note">已完成 = 首次答对 + 订正完成。<br>看过解析后答对的题目，计入“订正完成”。</p>
+            <div class="mistake-summary hidden" id="mistakeSummary"><h2>本轮错题记录</h2><div id="mistakeList"></div></div>
             <div class="summary-actions">
                 <button class="btn-main" type="button" onclick="Game.retryPractice()">再练一轮</button>
+                <button class="btn-secondary hidden" id="retryMistakesBtn" type="button" onclick="Game.retryMistakes()">只重练本轮错题</button>
                 <button class="btn-secondary" type="button" onclick="Game.goHome()">返回专题</button>
             </div>
         </section>
@@ -416,6 +432,18 @@ const DB = [
     { disp:"S²⁻", sym:"S", val:-2, type:"an", isGroup:false, elementName:"硫", name:"硫", difficulty:3, ionNames:["硫离子"] }
 ];
 
+// 2015版初二科学下册表2-1（22种）及表3-3新增的4种元素；不当作离子资料使用。
+const ELEMENTS = [["H","氢"],["He","氦"],["Li","锂"],["C","碳"],["N","氮"],["O","氧"],["Na","钠"],["Mg","镁"],["Al","铝"],["Si","硅"],["P","磷"],["S","硫"],["Cl","氯"],["K","钾"],["Ca","钙"],["Fe","铁"],["Cu","铜"],["Zn","锌"],["Ag","银"],["I","碘"],["Au","金"],["Hg","汞"],["Ba","钡"],["Mn","锰"],["F","氟"],["Br","溴"]].map(([sym,elementName])=>({sym,elementName,disp:sym}));
+const FORMULA_PAIRS = [["Na⁺","Cl⁻"],["K⁺","Cl⁻"],["Mg²⁺","Cl⁻"],["Al³⁺","NO₃⁻"],["Na⁺","O²⁻"],["Mg²⁺","O²⁻"],["Al³⁺","O²⁻"],["K⁺","SO₄²⁻"],["Ca²⁺","NO₃⁻"],["Ca²⁺","OH⁻"],["Al³⁺","SO₄²⁻"],["NH₄⁺","SO₄²⁻"],["NH₄⁺","Cl⁻"],["Ca²⁺","CO₃²⁻"],["Fe²⁺","Cl⁻"],["Fe³⁺","SO₄²⁻"],["Cu²⁺","SO₄²⁻"],["Zn²⁺","S²⁻"],["Na⁺","HCO₃⁻"],["Ca²⁺","PO₄³⁻"],["Ba²⁺","SO₄²⁻"],["Ag⁺","Cl⁻"]];
+const VALENCE_EXAMPLES = {"H⁺":"HCl","Na⁺":"NaCl","K⁺":"KCl","Ag⁺":"AgCl","Mg²⁺":"MgO","Ca²⁺":"CaO","Ba²⁺":"BaCl2","Zn²⁺":"ZnO","Al³⁺":"Al2O3","Cl⁻":"HCl","O²⁻":"MgO","Cu²⁺":"CuO","Fe²⁺":"FeO","Fe³⁺":"Fe2O3","S²⁻":"Na2S"};
+function ionQuestionName(item) {
+    if (item.disp === 'Fe²⁺') return '二价铁离子（亚铁离子）';
+    if (item.disp === 'Fe³⁺') return '三价铁离子（铁离子）';
+    return item.ionNames[0];
+}
+function valenceQuestionName(item) {
+    return item.isGroup ? item.name + '的化合价' : '在 ' + Utils.normalToSubscript(VALENCE_EXAMPLES[item.disp]) + ' 中，' + item.elementName + '元素的化合价';
+}
 /* ================= 关卡配置 (阶梯式教学) ================= */
 const STAGES = [
     { 
@@ -560,6 +588,9 @@ const Game = {
     history: [], 
     isFirstQuestion: true, // 用于判断是否显示完整提示
     practiceTarget: 8,
+    practiceFull: false,
+    practiceQueue: null,
+    practiceMistakes: [],
     practiceCompleted: 0,
     practiceFirstCorrect: 0,
     questionHadError: false,
@@ -583,6 +614,10 @@ const Game = {
         this.currentQ = null;
         this.timeLeft = 0;
         this.totalTime = 0;
+        this.practiceTarget = 8;
+        this.practiceFull = false;
+        this.practiceQueue = null;
+        this.practiceMistakes = [];
         this.practiceCompleted = 0;
         this.practiceFirstCorrect = 0;
         this.questionHadError = false;
@@ -614,10 +649,14 @@ const Game = {
         this.showStageMenu();
     },
 
-    startPractice(stageIdx) {
+    startPractice(stageIdx, full = false, review = null) {
         if (!Number.isInteger(stageIdx) || stageIdx < 0 || stageIdx >= TOPICS.length) return;
+        const queued = Array.isArray(review) && review.length ? review.slice() : null;
         this.resetSession('practice');
         this.stageIdx = stageIdx;
+        this.practiceQueue = queued;
+        this.practiceFull = !!full && !queued;
+        this.practiceTarget = queued ? queued.length : full ? [ELEMENTS.length, DB.length, DB.length, FORMULA_PAIRS.length][stageIdx] : 8;
         this.state = 'playing';
         UI.showActivity();
         UI.hideMenu();
@@ -636,7 +675,13 @@ const Game = {
 
     retryPractice() {
         if (this.mode !== 'practice' || this.state !== 'summary') return;
-        this.startPractice(this.stageIdx);
+        this.startPractice(this.stageIdx, this.practiceFull, this.practiceQueue);
+    },
+
+    retryMistakes() {
+        if (this.mode !== 'practice' || this.state !== 'summary' || !this.practiceMistakes.length) return;
+        const review = this.practiceMistakes.map(entry => entry.q);
+        this.startPractice(this.stageIdx, false, review);
     },
 
     showStageMenu() {
@@ -685,8 +730,16 @@ const Game = {
             return;
         }
 
+        if (this.mode === 'practice' && this.practiceQueue) {
+            this.currentQ = this.practiceQueue[this.practiceCompleted];
+            this.questionHadError = false;
+            UI.renderQuestion(this.currentQ);
+            return;
+        }
+
         const type = Utils.rand(stage.types);
-        const basePool = DB.filter(stage.poolFilter);
+        const basePool = this.mode === 'practice' && type === 'elementSymbol'
+            ? ELEMENTS : this.mode === 'practice' && type === 'ionSymbol' ? DB : DB.filter(stage.poolFilter);
         const prefix = { elementSymbol: 'elem_', ionSymbol: 'sym_', valence: 'val_' }[type];
         const pool = this.mode === 'practice' && prefix
             ? basePool.filter(item => !this.history.includes(prefix + item.disp))
@@ -708,6 +761,7 @@ const Game = {
                 q.tag = '写元素符号';
                 // 只显示中文名，如“钠”
                 q.html = `<div class="ion-block" style="border:none; background:transparent; font-size:40px">${item.elementName || item.name}</div>`;
+                q.label = item.elementName || item.name;
                 q.ans = item.sym; 
                 q.hint = this.isFirstQuestion ? "大小写敏感，如 Na (不要带电荷)" : ""; // 只在第一题显示完整提示
                 q.data = item;
@@ -717,8 +771,9 @@ const Game = {
                 item = Utils.rand(pool);
                 q.type = 'ionSymbol';
                 q.tag = '写离子符号';
-                const displayName = (item.ionNames && item.ionNames.length > 0) ? item.ionNames[0] : item.name + (item.isGroup?"":"离子");
+                const displayName = ionQuestionName(item);
                 q.html = `<div class="ion-block" style="border:none; background:transparent; font-size:40px">${displayName}</div>`;
+                q.label = displayName;
                 q.hint = this.isFirstQuestion ? "大小写敏感，如 Na+" : ""; // 只在第一题显示完整提示
                 q.data = item;
                 
@@ -737,8 +792,9 @@ const Game = {
                 item = Utils.rand(pool);
                 q.type = 'valence';
                 q.tag = '写化合价';
-                const displayName = (item.ionNames && item.ionNames.length > 0) ? item.ionNames[0] : item.name + (item.isGroup?"":"离子");
-                q.html = `<div class="ion-block" style="border:none; background:transparent; font-size:40px">${displayName}</div>`;
+                const displayName = valenceQuestionName(item);
+                q.html = `<div class="ion-block" style="border:none; background:transparent; font-size:clamp(21px,5vw,30px); line-height:1.5">${displayName}</div>`;
+                q.label = displayName;
                 q.ans = (item.val > 0 ? '+' : '') + item.val;
                 q.hint = this.isFirstQuestion ? "必须带符号，如 +1, -2" : ""; // 只在第一题显示完整提示
                 q.data = item;
@@ -753,7 +809,7 @@ const Game = {
                 if(cats.length > 0 && ans.length > 0) {
                     if (this.mode === 'practice') {
                         // 一轮专题不重复抽取已出现的组合；综合闯关保留原防重规则。
-                        const pairs = cats.flatMap(c => ans.map(a => ({ cat: c, an: a })));
+                        const pairs = FORMULA_PAIRS.map(([c,a]) => ({cat: cats.find(i => i.disp === c), an: ans.find(i => i.disp === a)}));
                         const available = pairs.filter(pair => !this.history.includes('form_' + pair.cat.disp + '_' + pair.an.disp));
                         ({ cat, an } = Utils.rand(available));
                     } else {
@@ -783,6 +839,7 @@ const Game = {
                 let aPart = an.sym;
                 if (aCount > 1) aPart = an.isGroup ? `(${an.sym})${aCount}` : `${an.sym}${aCount}`;
 
+                q.label = cat.disp + ' 与 ' + an.disp;
                 q.ans = cPart + aPart;
                 // 按组成原子的总数整理这两种通常使用的化学式。
                 if (cat.sym === 'H' && an.sym === 'OH') q.ans = 'H2O';
@@ -858,6 +915,7 @@ const Game = {
         if (this.mode === 'practice') {
             this.practiceCompleted++;
             if (!this.questionHadError) this.practiceFirstCorrect++;
+            else { const entry = this.practiceMistakes.find(e => e.q === this.currentQ); if (entry) entry.corrected = true; }
         } else {
             this.combo++;
             this.progress++;
@@ -889,6 +947,9 @@ const Game = {
         Sound.play('bad');
         if (this.mode === 'practice') {
             this.questionHadError = true;
+            let entry = this.practiceMistakes.find(e => e.q === this.currentQ);
+            if (!entry) { entry = {q: this.currentQ, attempts: 0, corrected: false}; this.practiceMistakes.push(entry); }
+            entry.attempts++;
         } else {
             this.combo = 0;
             this.lives--;
@@ -1028,10 +1089,19 @@ const UI = {
         document.getElementById('summaryFirstCorrect').innerText = Game.practiceFirstCorrect;
         document.getElementById('summaryCorrected').innerText = Game.practiceCompleted - Game.practiceFirstCorrect;
         document.getElementById('summaryMessage').innerText = complete
-            ? '这一轮的 8 题已完成。可以再练一轮，或选择其他专题。'
+            ? '这一轮的 ' + Game.practiceTarget + ' 题已完成。可以再练一轮，或选择其他专题。'
             : Game.practiceCompleted > 0
                 ? '本轮提前结束。尚未完成的题目未计入小结；可以再练一轮，或选择其他专题。'
                 : '还没有完成题目。可以重新开始，或返回选择其他专题。';
+        const mistakeBox = document.getElementById('mistakeSummary');
+        const mistakeList = document.getElementById('mistakeList');
+        const retryMistakesBtn = document.getElementById('retryMistakesBtn');
+        mistakeBox.classList.toggle('hidden', !Game.practiceMistakes.length);
+        retryMistakesBtn.classList.toggle('hidden', !Game.practiceMistakes.length);
+        mistakeList.textContent = Game.practiceMistakes.map((entry,i) =>
+            (i+1) + '．' + entry.q.label + ' → ' + (entry.q.displayAns || entry.q.ans) +
+            '（错误 ' + entry.attempts + ' 次，' + (entry.corrected ? '已订正' : '尚未订正') + '）'
+        ).join('\n');
         document.getElementById('summaryTitle').focus();
     },
 

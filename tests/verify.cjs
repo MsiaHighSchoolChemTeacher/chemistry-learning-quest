@@ -358,6 +358,72 @@ test('challenge starts with original lives score and first stage after practice'
   e.Game.nextStage(); assert.equal(e.Game.currentQ.type,'elementSymbol'); assert.equal(e.Game.timeLeft,999); assert.equal(e.clock.intervalCount(),1);
 });
 
+
+for (const [stage, total, type] of [[0,26,'elementSymbol'],[1,22,'ionSymbol'],[2,22,'valence'],[3,22,'formula']]) {
+  test('full practice covers each unique '+type+' question exactly once',()=>{
+    const e=environment(); e.Utils.rand=arr=>arr[0]; e.Game.startPractice(stage,true);
+    assert.equal(e.Game.practiceTarget,total);
+    const seen=new Set();
+    for(let n=0;n<total;n++){
+      assert.equal(e.Game.currentQ.type,type);
+      const label=e.Game.currentQ.label;
+      assert.ok(label); assert.equal(seen.has(label),false); seen.add(label);
+      answerCorrectly(e);
+    }
+    assert.equal(e.Game.state,'summary');
+    assert.equal(e.node('summaryCompleted').innerText,total+' / '+total);
+    assert.equal(e.Game.practiceFirstCorrect,total); assert.equal(seen.size,total);
+    assert.equal(e.clock.intervalCount(),0);
+    e.Game.retryPractice(); assert.equal(e.Game.practiceTarget,total);
+    assert.equal(e.Game.practiceCompleted,0); assert.equal(e.Game.mode,'practice');
+  });
+}
+test('element practice includes full textbook symbol set without inventing ions',()=>{
+  const e=environment();e.Utils.rand=arr=>arr[0];e.Game.startPractice(0,true);
+  const seen=[];
+  while(e.Game.state==='playing'){seen.push(e.Game.currentQ.ans);answerCorrectly(e);}
+  assert.deepEqual(seen.sort(),['H','He','Li','C','N','O','Na','Mg','Al','Si','P','S','Cl','K','Ca','Fe','Cu','Zn','Ag','I','Au','Hg','Ba','Mn','F','Br'].sort());
+  assert.equal(e.DB.length,22);
+});
+test('ion practice gives distinct names for iron(II) and iron(III)',()=>{
+  const e=environment();e.Utils.rand=arr=>arr[0];e.Game.startPractice(1,true);
+  const seen={};
+  while(e.Game.state==='playing'){seen[e.Game.currentQ.ans]=e.Game.currentQ.label;answerCorrectly(e);}
+  assert.ok(seen['Fe2+'].includes('二价铁离子'));assert.ok(seen['Fe3+'].includes('三价铁离子'));
+});
+test('valence prompts give a compound context rather than exposing the charge in the name',()=>{
+  const e=environment();e.Utils.rand=arr=>arr[0];e.Game.startPractice(2,true);
+  const iron=[];
+  while(e.Game.state==='playing'){const q=e.Game.currentQ;if(q.data.sym==='Fe')iron.push([q.label,q.ans]);answerCorrectly(e);}
+  assert.deepEqual(iron,[['在 FeO 中，铁元素的化合价','+2'],['在 Fe₂O₃ 中，铁元素的化合价','+3']]);
+});
+test('wrong question list captures repeated attempts, correction and unfinished mistakes; retry is a fresh independent round',()=>{
+  const e=freshPractice(0);const first=e.Game.currentQ.label;
+  for(let i=0;i<2;i++){e.setInput('?');e.enter();e.UI.hideFeedback();}
+  answerCorrectly(e);
+  const second=e.Game.currentQ.label;e.setInput('?');e.enter();e.Game.finishPractice();
+  assert.equal(e.Game.practiceMistakes.length,2);
+  assert.ok(e.node('mistakeList').textContent.includes(first));assert.ok(e.node('mistakeList').textContent.includes('错误 2 次，已订正'));
+  assert.ok(e.node('mistakeList').textContent.includes('尚未订正'));
+  e.Game.retryMistakes();assert.equal(e.Game.practiceTarget,2);
+  assert.equal(e.Game.practiceFirstCorrect,0);assert.equal(e.Game.currentQ.label,first);answerCorrectly(e);
+  assert.equal(e.Game.currentQ.label,second);answerCorrectly(e);
+  assert.equal(e.Game.state,'summary');assert.equal(e.Game.practiceFirstCorrect,2);
+  assert.equal(e.Game.practiceMistakes.length,0);
+  assert.equal(e.node('retryMistakesBtn').classList.contains('hidden'),true);
+});
+test('leaving a wrong-question replay does not leak old questions into a new topic',()=>{
+  const e=freshPractice(0);e.setInput('?');e.enter();e.Game.finishPractice();e.Game.retryMistakes();
+  e.Game.goHome();e.Game.startPractice(3);
+  assert.equal(e.Game.practiceQueue,null);assert.equal(e.Game.practiceTarget,8);
+  assert.equal(e.Game.currentQ.type,'formula');assert.equal(e.Game.practiceMistakes.length,0);
+});
+test('independent formula practice uses the selected common compounds rather than arbitrary ion pairs',()=>{
+  const e=environment();e.Utils.rand=arr=>arr[0];e.Game.startPractice(3,true);const seen=[];
+  while(e.Game.state==='playing'){seen.push(e.Game.currentQ.ans);answerCorrectly(e);}
+  assert.deepEqual(seen,['NaCl','KCl','MgCl2','Al(NO3)3','Na2O','MgO','Al2O3','K2SO4','Ca(NO3)2','Ca(OH)2','Al2(SO4)3','(NH4)2SO4','NH4Cl','CaCO3','FeCl2','Fe2(SO4)3','CuSO4','ZnS','NaHCO3','Ca3(PO4)2','BaSO4','AgCl']);
+});
+
 for(const result of results) console.log(`${result.status} ${result.name}${result.detail?' :: '+result.detail:''}`);
 const passed=results.filter(x=>x.status==='PASS').length;
 console.log(JSON.stringify({source:file,checks:results.length,passed,failed:results.length-passed},null,2));
